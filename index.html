@@ -647,7 +647,7 @@
             display: none;
         }
 
-        /* --- ESTILOS DE IMPRESSÃO (DIMENSÃO EXATA: 8,3 × 13,2 CM) --- */
+        /* --- ESTILOS DE IMPRESSÃO: 8,3 × 13,2 CM · 4 POR FOLHA A4 SEM CORTES --- */
         @media print {
             * {
                 -webkit-print-color-adjust: exact !important;
@@ -669,7 +669,7 @@
                 margin: 6mm;
             }
 
-            /* Modo 1: Imprimir Apenas o Cartão Atual em 83mm × 132mm (8,3 × 13,2 cm) */
+            /* Modo 1: Imprimir Apenas o Cartão Atual em 83mm × 132mm */
             body:not(.print-a4-mode) .stage {
                 padding: 4mm 0 !important;
                 max-width: 100% !important;
@@ -683,13 +683,12 @@
             }
             body:not(.print-a4-mode) .cut-slot-single {
                 width: 83mm;
-                height: 132mm;
-                border: 1px dashed #64748B;
-                padding: 1.5mm;
+                min-height: 132mm;
+                padding: 0;
                 position: relative;
             }
 
-            /* Modo 2: Imprimir Todos os Cartões (4 por folha A4 em 83mm × 132mm cada) */
+            /* Modo 2: 4 Cartões por Folha A4 (83mm × 132mm cada) sem guias de corte */
             body.print-a4-mode .stage {
                 display: none !important;
             }
@@ -700,15 +699,14 @@
             }
 
             .a4-sheet {
-                width: 166mm;
-                height: 264mm;
-                margin: 8mm auto;
+                width: 174mm;
+                margin: 5mm auto;
                 display: grid;
                 grid-template-columns: 83mm 83mm;
-                grid-template-rows: 132mm 132mm;
+                column-gap: 8mm;
+                row-gap: 6mm;
                 page-break-after: always;
                 break-after: page;
-                position: relative;
             }
 
             .a4-sheet:last-child {
@@ -717,57 +715,37 @@
             }
 
             .cut-slot {
-                position: relative;
                 width: 83mm;
-                height: 132mm;
-                padding: 1.5mm;
-                border: 1px dashed #475569;
+                min-height: 132mm;
+                padding: 0;
                 display: flex;
                 align-items: stretch;
                 justify-content: stretch;
-                overflow: hidden;
+                break-inside: avoid;
+                page-break-inside: avoid;
             }
 
-            .cut-slot:nth-child(2),
-            .cut-slot:nth-child(4) {
-                border-left: none;
-            }
-            .cut-slot:nth-child(3),
-            .cut-slot:nth-child(4) {
-                border-top: none;
-            }
-
-            .cut-mark-center {
-                position: absolute;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-                background: #FFFFFF;
-                color: #334155;
-                font-size: 10px;
-                padding: 1px 2px;
-                z-index: 10;
-                line-height: 1;
-            }
-
+            /* Cartão em 8,3 × 13,2 cm: fonte ampla, destaque crítico e sem cortar conteúdo */
             .cut-slot .plantao-card,
             .cut-slot-single .plantao-card {
                 width: 100%;
-                height: 100%;
+                min-height: 132mm;
+                height: auto;
                 border-radius: 10px;
-                padding: 6px 7px;
+                padding: 5.5px 6.5px;
                 box-shadow: none !important;
                 border: 1px solid #CBD5E1;
                 display: flex;
                 flex-direction: column;
-                justify-content: space-between;
+                justify-content: flex-start;
+                gap: 3px;
             }
 
             .cut-slot .card-banner,
             .cut-slot-single .card-banner {
-                padding: 5px 8px;
+                padding: 4.5px 7px;
                 border-radius: 8px;
-                margin-bottom: 5px;
+                margin-bottom: 2px;
                 box-shadow: none;
             }
             .cut-slot .card-banner h1,
@@ -775,26 +753,28 @@
                 font-size: 0.78rem;
                 font-weight: 900;
                 letter-spacing: 0.2px;
+                line-height: 1.15;
             }
 
             .cut-slot .hero-panel,
             .cut-slot-single .hero-panel {
-                padding: 5px 7px;
+                padding: 4.5px 6px;
                 border-radius: 8px;
-                margin-bottom: 5px;
-                gap: 6px;
+                margin-bottom: 2px;
+                gap: 5px;
             }
             .cut-slot .hero-art,
-            .cut-slot-single .hero-art { width: 34px; height: 28px; }
+            .cut-slot-single .hero-art { width: 32px; height: 26px; }
             .cut-slot .hero-art svg,
-            .cut-slot-single .hero-art svg { width: 32px; height: 28px; }
+            .cut-slot-single .hero-art svg { width: 30px; height: 26px; }
             .cut-slot .hero-pills,
-            .cut-slot-single .hero-pills { gap: 3px; }
+            .cut-slot-single .hero-pills { gap: 2.5px; }
             .cut-slot .white-pill,
             .cut-slot-single .white-pill {
-                padding: 3.5px 8px;
+                padding: 3px 7px;
                 font-size: 0.72rem;
                 font-weight: 700;
+                line-height: 1.2;
             }
             .cut-slot .white-pill strong,
             .cut-slot-single .white-pill strong {
@@ -806,17 +786,18 @@
             .cut-slot-single .sec-heading {
                 font-size: 0.68rem;
                 font-weight: 900;
-                margin: 4px 0 3px 0;
+                margin: 2px 0 1px 0;
+                line-height: 1.15;
             }
 
             .cut-slot .soft-box,
             .cut-slot-single .soft-box {
-                padding: 5px 7px;
+                padding: 4.5px 6.5px;
                 border-radius: 8px;
                 font-size: 0.7rem;
                 font-weight: 600;
-                line-height: 1.28;
-                margin-bottom: 5px;
+                line-height: 1.24;
+                margin-bottom: 2px;
             }
             .cut-slot .soft-box strong,
             .cut-slot-single .soft-box strong {
@@ -825,11 +806,12 @@
 
             .cut-slot .center-highlight,
             .cut-slot-single .center-highlight {
-                padding: 5px 7px;
+                padding: 4.5px 6px;
                 border-radius: 8px;
-                margin: 4px 0;
+                margin: 2px 0;
                 font-size: 0.88rem;
                 font-weight: 900;
+                line-height: 1.2;
             }
             .cut-slot .center-highlight.outline,
             .cut-slot-single .center-highlight.outline {
@@ -837,63 +819,64 @@
             }
 
             .cut-slot .step-list,
-            .cut-slot-single .step-list { gap: 3px; margin-bottom: 5px; }
+            .cut-slot-single .step-list { gap: 2.5px; margin-bottom: 2px; }
             .cut-slot .step-row,
-            .cut-slot-single .step-row { font-size: 0.7rem; font-weight: 600; gap: 5px; line-height: 1.24; }
+            .cut-slot-single .step-row { font-size: 0.7rem; font-weight: 600; gap: 5px; line-height: 1.2; }
             .cut-slot .step-num,
-            .cut-slot-single .step-num { width: 15px; height: 15px; font-size: 0.64rem; font-weight: 900; }
+            .cut-slot-single .step-num { width: 14px; height: 14px; font-size: 0.62rem; font-weight: 900; }
 
             .cut-slot .card-table,
-            .cut-slot-single .card-table { font-size: 0.68rem; border-spacing: 0 2px; margin-bottom: 5px; }
+            .cut-slot-single .card-table { font-size: 0.68rem; border-spacing: 0 1.5px; margin-bottom: 2px; }
             .cut-slot .card-table th,
-            .cut-slot-single .card-table th { font-size: 0.6rem; font-weight: 900; padding: 3.5px 5px; }
+            .cut-slot-single .card-table th { font-size: 0.6rem; font-weight: 900; padding: 3px 4.5px; line-height: 1.15; }
             .cut-slot .card-table td,
-            .cut-slot-single .card-table td { padding: 3.5px 5px; font-weight: 700; line-height: 1.2; }
+            .cut-slot-single .card-table td { padding: 3px 4.5px; font-weight: 700; line-height: 1.16; }
 
             .cut-slot .stripe-list,
-            .cut-slot-single .stripe-list { gap: 2px; margin-bottom: 5px; }
+            .cut-slot-single .stripe-list { gap: 2px; margin-bottom: 2px; }
             .cut-slot .stripe-item,
-            .cut-slot-single .stripe-item { padding: 3.5px 6px; font-size: 0.69rem; font-weight: 600; border-radius: 6px; }
+            .cut-slot-single .stripe-item { padding: 3px 5.5px; font-size: 0.69rem; font-weight: 600; border-radius: 6px; line-height: 1.18; }
             .cut-slot .stripe-item .k,
             .cut-slot-single .stripe-item .k { font-weight: 900; }
 
             .cut-slot .quad-grid,
-            .cut-slot-single .quad-grid { gap: 3px; margin-bottom: 5px; }
+            .cut-slot-single .quad-grid { gap: 2.5px; margin-bottom: 2px; }
             .cut-slot .quad-cell,
-            .cut-slot-single .quad-cell { padding: 3px 2px; border-radius: 7px; }
+            .cut-slot-single .quad-cell { padding: 2.5px 2px; border-radius: 7px; }
             .cut-slot .quad-cell .q-val,
             .cut-slot-single .quad-cell .q-val { font-size: 0.72rem; font-weight: 900; }
             .cut-slot .quad-cell .q-lbl,
-            .cut-slot-single .quad-cell .q-lbl { font-size: 0.55rem; font-weight: 900; }
+            .cut-slot-single .quad-cell .q-lbl { font-size: 0.56rem; font-weight: 900; }
 
             .cut-slot .two-col,
-            .cut-slot-single .two-col { gap: 4px; margin-bottom: 5px; }
+            .cut-slot-single .two-col { gap: 3.5px; margin-bottom: 2px; }
             .cut-slot .two-col-box,
-            .cut-slot-single .two-col-box { padding: 4px 6px; font-size: 0.67rem; font-weight: 600; border-radius: 7px; }
+            .cut-slot-single .two-col-box { padding: 3.5px 5.5px; font-size: 0.68rem; font-weight: 600; border-radius: 7px; line-height: 1.2; }
             .cut-slot .two-col-box .box-t,
             .cut-slot-single .two-col-box .box-t { font-size: 0.6rem; font-weight: 900; margin-bottom: 1px; }
 
             .cut-slot .certos-grid,
-            .cut-slot-single .certos-grid { gap: 3px; margin-bottom: 5px; }
+            .cut-slot-single .certos-grid { gap: 2.5px; margin-bottom: 2px; }
             .cut-slot .certo-card,
-            .cut-slot-single .certo-card { padding: 3.5px 5px; font-size: 0.64rem; border-radius: 6px; gap: 4px; line-height: 1.18; }
+            .cut-slot-single .certo-card { padding: 3px 5px; font-size: 0.66rem; border-radius: 6px; gap: 4px; line-height: 1.16; }
             .cut-slot .certo-card .c-title,
             .cut-slot-single .certo-card .c-title { font-weight: 900; }
 
+            /* Destaque crítico nos alertas sem estourar o cartão */
             .cut-slot .card-warn,
             .cut-slot-single .card-warn {
-                padding: 4.5px 7px;
+                padding: 4px 6px;
                 font-size: 0.69rem;
                 font-weight: 900;
                 border-radius: 7px;
                 border: 1px solid #F59E0B;
-                margin-top: 3px;
-                margin-bottom: 4px;
-                line-height: 1.22;
+                margin-top: 2px;
+                margin-bottom: 2px;
+                line-height: 1.18;
             }
 
             .cut-slot .card-foot,
-            .cut-slot-single .card-foot { padding-top: 2px; }
+            .cut-slot-single .card-foot { padding-top: 2px; margin-top: auto; }
             .cut-slot .card-ref,
             .cut-slot-single .card-ref { font-size: 0.56rem; line-height: 1.15; }
             .cut-slot .brand-mark,
@@ -1993,11 +1976,6 @@
                 const chunk = CARDS.slice(i, i + 4);
                 const sheet = document.createElement('div');
                 sheet.className = 'a4-sheet';
-
-                const mark = document.createElement('span');
-                mark.className = 'cut-mark-center';
-                mark.textContent = '✂';
-                sheet.appendChild(mark);
 
                 for (let slotIdx = 0; slotIdx < 4; slotIdx++) {
                     const slot = document.createElement('div');
