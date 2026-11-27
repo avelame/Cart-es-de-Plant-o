@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#0F172A">
-    <title>Cartões de Plantão - Kit Completo</title>
+    <title>Cartões de Plantão - Kit Completo (8,3 × 13,2 cm)</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
@@ -47,7 +47,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
+            gap: 6px;
             padding: 10px 14px;
             max-width: 680px;
             margin: 0 auto;
@@ -57,33 +57,53 @@
             background: #F1F5F9;
             border: 1px solid #CBD5E1;
             color: var(--text-main);
-            padding: 8px 12px;
+            padding: 8px 10px;
             border-radius: 10px;
             font-weight: 700;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
+            white-space: nowrap;
         }
 
         .chrome-brand {
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: 900;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
             color: #0F172A;
             text-transform: uppercase;
+            text-align: center;
+        }
+
+        .print-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
         }
 
         .btn-print {
             background: #0F172A;
             color: #FFFFFF;
             border: none;
-            padding: 8px 12px;
+            padding: 8px 10px;
             border-radius: 10px;
             font-weight: 700;
-            font-size: 0.8rem;
+            font-size: 0.76rem;
             cursor: pointer;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-print.secondary {
+            background: #334155;
+        }
+
+        .btn-print:active, .btn-index:active {
+            transform: scale(0.97);
         }
 
         .search-wrap {
@@ -622,14 +642,264 @@
         }
         .pager-btn:disabled { opacity: 0.38; pointer-events: none; }
 
+        /* --- ÁREA DE IMPRESSÃO A4 (OCULTA NA TELA) --- */
+        #a4PrintRoot {
+            display: none;
+        }
+
+        /* --- ESTILOS DE IMPRESSÃO (DIMENSÃO EXATA: 8,3 × 13,2 CM) --- */
         @media print {
-            body { background: #FFFFFF; }
-            .top-chrome, .drawer, .drawer-backdrop, .stage-meta, .pager { display: none !important; }
-            .stage { padding: 0; max-width: 100%; }
-            .card-slide { display: none !important; }
-            .card-slide.active { display: block !important; }
-            .plantao-card { box-shadow: none; border: 1.5px solid #000; }
-            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            body {
+                background: #FFFFFF !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .top-chrome, .drawer, .drawer-backdrop, .stage-meta, .pager, .fav-toggle {
+                display: none !important;
+            }
+
+            @page {
+                size: A4 portrait;
+                margin: 6mm;
+            }
+
+            /* Modo 1: Imprimir Apenas o Cartão Atual em 83mm × 132mm (8,3 × 13,2 cm) */
+            body:not(.print-a4-mode) .stage {
+                padding: 4mm 0 !important;
+                max-width: 100% !important;
+            }
+            body:not(.print-a4-mode) .card-slide {
+                display: none !important;
+            }
+            body:not(.print-a4-mode) .card-slide.active {
+                display: flex !important;
+                justify-content: center;
+            }
+            body:not(.print-a4-mode) .cut-slot-single {
+                width: 83mm;
+                height: 132mm;
+                border: 1px dashed #64748B;
+                padding: 1.5mm;
+                position: relative;
+            }
+
+            /* Modo 2: Imprimir Todos os Cartões (4 por folha A4 em 83mm × 132mm cada) */
+            body.print-a4-mode .stage {
+                display: none !important;
+            }
+
+            body.print-a4-mode #a4PrintRoot {
+                display: block !important;
+                width: 100%;
+            }
+
+            .a4-sheet {
+                width: 166mm;
+                height: 264mm;
+                margin: 8mm auto;
+                display: grid;
+                grid-template-columns: 83mm 83mm;
+                grid-template-rows: 132mm 132mm;
+                page-break-after: always;
+                break-after: page;
+                position: relative;
+            }
+
+            .a4-sheet:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+
+            .cut-slot {
+                position: relative;
+                width: 83mm;
+                height: 132mm;
+                padding: 1.5mm;
+                border: 1px dashed #475569;
+                display: flex;
+                align-items: stretch;
+                justify-content: stretch;
+                overflow: hidden;
+            }
+
+            .cut-slot:nth-child(2),
+            .cut-slot:nth-child(4) {
+                border-left: none;
+            }
+            .cut-slot:nth-child(3),
+            .cut-slot:nth-child(4) {
+                border-top: none;
+            }
+
+            .cut-mark-center {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: #FFFFFF;
+                color: #334155;
+                font-size: 10px;
+                padding: 1px 2px;
+                z-index: 10;
+                line-height: 1;
+            }
+
+            .cut-slot .plantao-card,
+            .cut-slot-single .plantao-card {
+                width: 100%;
+                height: 100%;
+                border-radius: 10px;
+                padding: 6px 7px;
+                box-shadow: none !important;
+                border: 1px solid #CBD5E1;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+            }
+
+            .cut-slot .card-banner,
+            .cut-slot-single .card-banner {
+                padding: 5px 8px;
+                border-radius: 8px;
+                margin-bottom: 5px;
+                box-shadow: none;
+            }
+            .cut-slot .card-banner h1,
+            .cut-slot-single .card-banner h1 {
+                font-size: 0.78rem;
+                font-weight: 900;
+                letter-spacing: 0.2px;
+            }
+
+            .cut-slot .hero-panel,
+            .cut-slot-single .hero-panel {
+                padding: 5px 7px;
+                border-radius: 8px;
+                margin-bottom: 5px;
+                gap: 6px;
+            }
+            .cut-slot .hero-art,
+            .cut-slot-single .hero-art { width: 34px; height: 28px; }
+            .cut-slot .hero-art svg,
+            .cut-slot-single .hero-art svg { width: 32px; height: 28px; }
+            .cut-slot .hero-pills,
+            .cut-slot-single .hero-pills { gap: 3px; }
+            .cut-slot .white-pill,
+            .cut-slot-single .white-pill {
+                padding: 3.5px 8px;
+                font-size: 0.72rem;
+                font-weight: 700;
+            }
+            .cut-slot .white-pill strong,
+            .cut-slot-single .white-pill strong {
+                font-size: 0.76rem;
+                font-weight: 900;
+            }
+
+            .cut-slot .sec-heading,
+            .cut-slot-single .sec-heading {
+                font-size: 0.68rem;
+                font-weight: 900;
+                margin: 4px 0 3px 0;
+            }
+
+            .cut-slot .soft-box,
+            .cut-slot-single .soft-box {
+                padding: 5px 7px;
+                border-radius: 8px;
+                font-size: 0.7rem;
+                font-weight: 600;
+                line-height: 1.28;
+                margin-bottom: 5px;
+            }
+            .cut-slot .soft-box strong,
+            .cut-slot-single .soft-box strong {
+                font-weight: 900;
+            }
+
+            .cut-slot .center-highlight,
+            .cut-slot-single .center-highlight {
+                padding: 5px 7px;
+                border-radius: 8px;
+                margin: 4px 0;
+                font-size: 0.88rem;
+                font-weight: 900;
+            }
+            .cut-slot .center-highlight.outline,
+            .cut-slot-single .center-highlight.outline {
+                font-size: 0.74rem;
+            }
+
+            .cut-slot .step-list,
+            .cut-slot-single .step-list { gap: 3px; margin-bottom: 5px; }
+            .cut-slot .step-row,
+            .cut-slot-single .step-row { font-size: 0.7rem; font-weight: 600; gap: 5px; line-height: 1.24; }
+            .cut-slot .step-num,
+            .cut-slot-single .step-num { width: 15px; height: 15px; font-size: 0.64rem; font-weight: 900; }
+
+            .cut-slot .card-table,
+            .cut-slot-single .card-table { font-size: 0.68rem; border-spacing: 0 2px; margin-bottom: 5px; }
+            .cut-slot .card-table th,
+            .cut-slot-single .card-table th { font-size: 0.6rem; font-weight: 900; padding: 3.5px 5px; }
+            .cut-slot .card-table td,
+            .cut-slot-single .card-table td { padding: 3.5px 5px; font-weight: 700; line-height: 1.2; }
+
+            .cut-slot .stripe-list,
+            .cut-slot-single .stripe-list { gap: 2px; margin-bottom: 5px; }
+            .cut-slot .stripe-item,
+            .cut-slot-single .stripe-item { padding: 3.5px 6px; font-size: 0.69rem; font-weight: 600; border-radius: 6px; }
+            .cut-slot .stripe-item .k,
+            .cut-slot-single .stripe-item .k { font-weight: 900; }
+
+            .cut-slot .quad-grid,
+            .cut-slot-single .quad-grid { gap: 3px; margin-bottom: 5px; }
+            .cut-slot .quad-cell,
+            .cut-slot-single .quad-cell { padding: 3px 2px; border-radius: 7px; }
+            .cut-slot .quad-cell .q-val,
+            .cut-slot-single .quad-cell .q-val { font-size: 0.72rem; font-weight: 900; }
+            .cut-slot .quad-cell .q-lbl,
+            .cut-slot-single .quad-cell .q-lbl { font-size: 0.55rem; font-weight: 900; }
+
+            .cut-slot .two-col,
+            .cut-slot-single .two-col { gap: 4px; margin-bottom: 5px; }
+            .cut-slot .two-col-box,
+            .cut-slot-single .two-col-box { padding: 4px 6px; font-size: 0.67rem; font-weight: 600; border-radius: 7px; }
+            .cut-slot .two-col-box .box-t,
+            .cut-slot-single .two-col-box .box-t { font-size: 0.6rem; font-weight: 900; margin-bottom: 1px; }
+
+            .cut-slot .certos-grid,
+            .cut-slot-single .certos-grid { gap: 3px; margin-bottom: 5px; }
+            .cut-slot .certo-card,
+            .cut-slot-single .certo-card { padding: 3.5px 5px; font-size: 0.64rem; border-radius: 6px; gap: 4px; line-height: 1.18; }
+            .cut-slot .certo-card .c-title,
+            .cut-slot-single .certo-card .c-title { font-weight: 900; }
+
+            .cut-slot .card-warn,
+            .cut-slot-single .card-warn {
+                padding: 4.5px 7px;
+                font-size: 0.69rem;
+                font-weight: 900;
+                border-radius: 7px;
+                border: 1px solid #F59E0B;
+                margin-top: 3px;
+                margin-bottom: 4px;
+                line-height: 1.22;
+            }
+
+            .cut-slot .card-foot,
+            .cut-slot-single .card-foot { padding-top: 2px; }
+            .cut-slot .card-ref,
+            .cut-slot-single .card-ref { font-size: 0.56rem; line-height: 1.15; }
+            .cut-slot .brand-mark,
+            .cut-slot-single .brand-mark { font-size: 0.6rem; gap: 3px; }
+            .cut-slot .brand-plus,
+            .cut-slot-single .brand-plus { width: 14px; height: 14px; font-size: 0.72rem; border-radius: 4px; }
         }
     </style>
   </head>
@@ -639,8 +909,11 @@
     <header class="top-chrome">
       <div class="chrome-row">
         <button class="btn-index" onclick="openDrawer(true)">☰ Cartões</button>
-        <span class="chrome-brand">Cartões de Plantão</span>
-        <button class="btn-print" onclick="window.print()">🖨️ Imprimir</button>
+        <span class="chrome-brand">Cartões · 8,3×13,2cm</span>
+        <div class="print-actions">
+          <button class="btn-print secondary" onclick="printSingleCard()" title="Imprimir apenas o cartão exibido na tela (8,3 × 13,2 cm)">🖨️ Atual</button>
+          <button class="btn-print" onclick="printAllA4()" title="Imprimir todos os cartões em folhas A4 (4 por página · 8,3 × 13,2 cm cada)">📄 Todos (4/pág)</button>
+        </div>
       </div>
 
       <div class="search-wrap">
@@ -680,7 +953,7 @@
     <main class="stage">
       <div class="stage-meta">
         <span id="metaCount">Cartão 1 de 35</span>
-        <span id="metaMod">Todos</span>
+        <span id="metaMod">Todos · 8,3×13,2cm</span>
       </div>
 
       <div id="cardsRoot"></div>
@@ -690,6 +963,9 @@
         <button class="pager-btn" id="btnNext" onclick="stepCard(1)">Próximo →</button>
       </div>
     </main>
+
+    <!-- CONTÊINER EXCLUSIVO PARA IMPRESSÃO EM FOLHA A4 (4 POR PÁGINA · 8,3 × 13,2 CM) -->
+    <div id="a4PrintRoot"></div>
 
     <!-- BIBLIOTECA DE ILUSTRAÇÕES SVG -->
     <svg width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true">
@@ -794,191 +1070,171 @@
         }
 
         const CARDS = [
-            // ================= NOVOS CARTÕES: DILUIÇÃO DE DROGAS DE UTI =================
+            // ================= DILUIÇÃO DE DROGAS DE UTI =================
             {
                 id: 'uti-nora', mod: 'UTI', theme: 'purple',
                 title: 'DILUIÇÃO · NORADRENALINA',
-                ref: 'Protocolos de Medicina Intensiva / AMIB · Alta Vigilância.',
+                ref: 'AMIB / UTI · Alta Vigilância.',
                 body: (t) => `
                     <div class="hero-panel" style="background:${t.soft}">
                         <div class="hero-art">${svgArt('art-pump', 52, 52)}</div>
                         <div class="hero-pills">
                             <div class="white-pill">Ampola: <strong style="color:${t.dark}">4 mg / 4 mL</strong> (1 mg/mL)</div>
-                            <div class="white-pill">Diluente ideal: <strong style="color:${t.dark}">SG 5%</strong></div>
-                            <div class="white-pill">Via preferencial: <strong style="color:${t.dark}">Acesso Central</strong></div>
+                            <div class="white-pill">Diluente: <strong style="color:${t.dark}">SG 5%</strong> · Via: <strong style="color:${t.dark}">Central</strong></div>
                         </div>
                     </div>
 
-                    <div class="sec-heading" style="color:${t.dark}">PREPARO PADRÃO EM BOMBA</div>
+                    <div class="sec-heading" style="color:${t.dark}">PREPARO EM BOMBA</div>
                     <table class="card-table">
-                        <thead><tr><th style="background:${t.main}">ESQUEMA</th><th style="background:${t.main}">PREPARO</th><th style="background:${t.main}">CONC. FINAL</th></tr></thead>
+                        <thead><tr><th style="background:${t.main}">ESQUEMA</th><th style="background:${t.main}">PREPARO</th><th style="background:${t.main}">CONC.</th></tr></thead>
                         <tbody>
-                            <tr style="background:#FFFFFF"><td>Padrão Simples</td><td>4 amp (16 mL) + 234 mL SG 5%</td><td>64 mcg/mL</td></tr>
-                            <tr style="background:${t.row}"><td>Concentrada</td><td>8 amp (32 mL) + 218 mL SG 5%</td><td>128 mcg/mL</td></tr>
+                            <tr style="background:#FFFFFF"><td>Simples</td><td>4 amp (16mL) + 234mL SG5%</td><td>64 mcg/mL</td></tr>
+                            <tr style="background:${t.row}"><td>Concent.</td><td>8 amp (32mL) + 218mL SG5%</td><td>128 mcg/mL</td></tr>
                         </tbody>
                     </table>
 
-                    <div class="sec-heading" style="color:${t.dark}">CUIDADOS NA INFUSÃO</div>
                     <div class="soft-box" style="background:${t.soft}">
-                        • Proteger da luz conforme protocolo institucional · trocar a cada 24h<br>
-                        • Não infundir na mesma via de soluções alcalinas (ex.: bicarbonato)<br>
-                        • Desmame gradual: nunca desligar abruptamente
+                        • Trocar a cada <strong>24h</strong> · não correr com alcalinos<br>
+                        • <strong>Desmame gradual</strong> (nunca desligar abrupto)
                     </div>
 
-                    <div class="card-warn">⚠️ Extravasamento em acesso periférico causa necrose tecidual grave</div>
+                    <div class="card-warn">⚠️ Extravasamento periférico = necrose grave</div>
                 `
             },
             {
                 id: 'uti-dobuta', mod: 'UTI', theme: 'purple',
                 title: 'DILUIÇÃO · DOBUTAMINA',
-                ref: 'Protocolos de UTI / Cardiologia Intensiva.',
+                ref: 'UTI / Cardiologia Intensiva.',
                 body: (t) => `
                     <div class="hero-panel" style="background:${t.soft}">
                         <div class="hero-art">${svgArt('art-pump', 52, 52)}</div>
                         <div class="hero-pills">
                             <div class="white-pill">Ampola: <strong style="color:${t.dark}">250 mg / 20 mL</strong></div>
-                            <div class="white-pill">Diluente: <strong style="color:${t.dark}">SF 0,9% ou SG 5%</strong></div>
-                            <div class="white-pill">Dose usual: <strong style="color:${t.dark}">2,5 – 20 mcg/kg/min</strong></div>
+                            <div class="white-pill">Dil.: <strong style="color:${t.dark}">SF 0,9% / SG 5%</strong> · <strong style="color:${t.dark}">2,5–20 mcg/kg/min</strong></div>
                         </div>
                     </div>
 
-                    <div class="sec-heading" style="color:${t.dark}">PREPARO PADRÃO EM BOMBA</div>
+                    <div class="sec-heading" style="color:${t.dark}">PREPARO EM BOMBA</div>
                     <table class="card-table">
-                        <thead><tr><th style="background:${t.main}">ESQUEMA</th><th style="background:${t.main}">PREPARO</th><th style="background:${t.main}">CONC. FINAL</th></tr></thead>
+                        <thead><tr><th style="background:${t.main}">ESQUEMA</th><th style="background:${t.main}">PREPARO</th><th style="background:${t.main}">CONC.</th></tr></thead>
                         <tbody>
-                            <tr style="background:#FFFFFF"><td>Padrão Simples</td><td>1 amp (20 mL) + 230 mL SF/SG</td><td>1.000 mcg/mL</td></tr>
-                            <tr style="background:${t.row}"><td>Concentrada</td><td>2 amp (40 mL) + 210 mL SF/SG</td><td>2.000 mcg/mL</td></tr>
+                            <tr style="background:#FFFFFF"><td>Simples</td><td>1 amp (20mL) + 230mL SF/SG</td><td>1.000 mcg/mL</td></tr>
+                            <tr style="background:${t.row}"><td>Concent.</td><td>2 amp (40mL) + 210mL SF/SG</td><td>2.000 mcg/mL</td></tr>
                         </tbody>
                     </table>
 
                     <div class="soft-box" style="background:${t.soft}">
-                        • Solução pode adquirir leve coloração rosada sem perda de potência<br>
-                        • Monitorar ECG contínuo (risco de taquicardia e extrassístoles) e PA
+                        • Leve tom rosado é normal · vigiar <strong>ECG e PA</strong><br>
+                        • Corrigir hipovolemia antes ou junto
                     </div>
 
-                    <div class="card-warn">⚠️ Pode causar vasodilatação e queda de PA se paciente hipovolêmico</div>
+                    <div class="card-warn">⚠️ Risco de taquicardia, arritmia e hipotensão</div>
                 `
             },
             {
                 id: 'uti-vaso', mod: 'UTI', theme: 'purple',
                 title: 'DILUIÇÃO · VASOPRESSINA',
-                ref: 'Campanha Sobrevivendo à Sepse / AMIB.',
+                ref: 'Sepse / AMIB.',
                 body: (t) => `
                     <div class="hero-panel" style="background:${t.soft}">
                         <div class="hero-art">${svgArt('art-pump', 52, 52)}</div>
                         <div class="hero-pills">
                             <div class="white-pill">Ampola: <strong style="color:${t.dark}">20 UI / 1 mL</strong></div>
-                            <div class="white-pill">Diluente: <strong style="color:${t.dark}">SF 0,9% ou SG 5%</strong></div>
-                            <div class="white-pill">Dose fixa usual: <strong style="color:${t.dark}">0,01 – 0,04 UI/min</strong></div>
+                            <div class="white-pill">Dose fixa: <strong style="color:${t.dark}">0,01 – 0,04 UI/min</strong></div>
                         </div>
                     </div>
 
-                    <div class="sec-heading" style="color:${t.dark}">PREPARO PADRÃO EM BOMBA (100 ML)</div>
+                    <div class="sec-heading" style="color:${t.dark}">PREPARO PADRÃO (100 ML)</div>
                     <ul class="step-list">
-                        <li class="step-row"><span class="step-num" style="background:${t.main}">1</span><span>Aspire <strong>1 ampola (1 mL = 20 UI)</strong></span></li>
-                        <li class="step-row"><span class="step-num" style="background:${t.main}">2</span><span>Adicione em <strong>99 mL</strong> de SF 0,9% ou SG 5%</span></li>
+                        <li class="step-row"><span class="step-num" style="background:${t.main}">1</span><span><strong>1 amp (1 mL = 20 UI)</strong> + <strong>99 mL</strong> SF 0,9% ou SG 5%</span></li>
                     </ul>
 
                     <div class="center-highlight solid" style="background:${t.main}">20 UI ÷ 100 mL = 0,2 UI/mL</div>
 
                     <div class="soft-box" style="background:${t.soft}">
-                        • <strong>0,03 UI/min</strong> = <strong>9 mL/h</strong> nessa diluição (0,2 UI/mL)<br>
-                        • Usada como 2º vasopressor associado à noradrenalina no choque séptico
+                        • <strong>0,03 UI/min</strong> = <strong>9 mL/h</strong> (a 0,2 UI/mL)<br>
+                        • 2º vasopressor associado à noradrenalina
                     </div>
 
-                    <div class="card-warn">⚠️ Vigiar perfusão periférica (isquemia digital) e débito urinário</div>
+                    <div class="card-warn">⚠️ Vigiar isquemia periférica e débito urinário</div>
                 `
             },
             {
                 id: 'uti-nipride', mod: 'UTI', theme: 'purple',
-                title: 'DILUIÇÃO · NITROPRUSSIATO (NIPRIDE)',
-                ref: 'Protocolos de Emergência Hipertensiva / UTI.',
+                title: 'DILUIÇÃO · NITROPRUSSIATO',
+                ref: 'Emergência Hipertensiva / UTI.',
                 body: (t) => `
                     <div class="hero-panel" style="background:${t.soft}">
                         <div class="hero-art">${svgArt('art-pump', 52, 52)}</div>
                         <div class="hero-pills">
-                            <div class="white-pill">Ampola: <strong style="color:${t.dark}">50 mg / 2 mL</strong></div>
-                            <div class="white-pill">Diluente EXCLUSIVO: <strong style="color:${t.dark}">SG 5%</strong></div>
+                            <div class="white-pill">Frasco: <strong style="color:${t.dark}">50 mg / 2 mL</strong> · Só <strong style="color:${t.dark}">SG 5%</strong></div>
                             <div class="white-pill">Fotossensível: <strong style="color:${t.dark}">equipo âmbar/capa</strong></div>
                         </div>
                     </div>
 
-                    <div class="sec-heading" style="color:${t.dark}">PREPARO PADRÃO EM BOMBA (250 ML)</div>
+                    <div class="sec-heading" style="color:${t.dark}">PREPARO PADRÃO (250 ML)</div>
                     <ul class="step-list">
-                        <li class="step-row"><span class="step-num" style="background:${t.main}">1</span><span>Reconstitua com o diluente próprio (2 mL) e adicione em <strong>248 mL de SG 5%</strong></span></li>
-                        <li class="step-row"><span class="step-num" style="background:${t.main}">2</span><span>Envolva o frasco com capa opaca e use equipo fotossensível</span></li>
+                        <li class="step-row"><span class="step-num" style="background:${t.main}">1</span><span>Reconstituir (2 mL) + <strong>248 mL SG 5%</strong> · proteger luz</span></li>
                     </ul>
 
                     <div class="center-highlight solid" style="background:${t.main}">50 mg ÷ 250 mL = 200 mcg/mL</div>
 
                     <div class="soft-box" style="background:${t.soft}">
-                        • Validade da solução: <strong>24 horas</strong> protegida da luz<br>
-                        • Descartar se ficar azul, verde ou vermelho-escuro
+                        • Validade: <strong>24h</strong> protegido da luz<br>
+                        • Descartar se mudar de cor (azul/verde/escuro)
                     </div>
 
-                    <div class="card-warn">⚠️ Vasodilatador potente: monitorar PA rigorosamente (PAI preferencial)</div>
+                    <div class="card-warn">⚠️ PA rigorosa · risco de hipotensão severa</div>
                 `
             },
             {
                 id: 'uti-fentanil', mod: 'UTI', theme: 'purple',
-                title: 'DILUIÇÃO · FENTANIL (ANALGESIA)',
-                ref: 'Protocolos de Sedoanalgesia em UTI / AMIB.',
+                title: 'DILUIÇÃO · FENTANIL',
+                ref: 'Sedoanalgesia / AMIB.',
                 body: (t) => `
                     <div class="hero-panel" style="background:${t.soft}">
                         <div class="hero-art">${svgArt('art-pump', 52, 52)}</div>
                         <div class="hero-pills">
-                            <div class="white-pill">Apresentação: <strong style="color:${t.dark}">50 mcg/mL</strong> (frasco 10 mL)</div>
-                            <div class="white-pill">Diluente: <strong style="color:${t.dark}">SF 0,9% ou SG 5%</strong></div>
-                            <div class="white-pill">Início EV: <strong style="color:${t.dark}">1–2 min</strong> · Duração: <strong style="color:${t.dark}">30–60 min</strong></div>
+                            <div class="white-pill">Padrão: <strong style="color:${t.dark}">50 mcg/mL</strong> (fr. 10 mL)</div>
+                            <div class="white-pill">Início: <strong style="color:${t.dark}">1–2 min</strong> · Antídoto: <strong style="color:${t.dark}">Naloxona</strong></div>
                         </div>
                     </div>
 
-                    <div class="sec-heading" style="color:${t.dark}">PREPARO EM BOMBA DE INFUSÃO</div>
+                    <div class="sec-heading" style="color:${t.dark}">PREPARO EM BOMBA</div>
                     <table class="card-table">
-                        <thead><tr><th style="background:${t.main}">ESQUEMA</th><th style="background:${t.main}">PREPARO</th><th style="background:${t.main}">CONC. FINAL</th></tr></thead>
+                        <thead><tr><th style="background:${t.main}">ESQUEMA</th><th style="background:${t.main}">PREPARO</th><th style="background:${t.main}">CONC.</th></tr></thead>
                         <tbody>
-                            <tr style="background:#FFFFFF"><td>Solução Pura</td><td>100 mL puro (10 frascos de 10 mL)</td><td>50 mcg/mL</td></tr>
-                            <tr style="background:${t.row}"><td>Solução Diluída</td><td>40 mL (2.000 mcg) + 160 mL SF 0,9%</td><td>10 mcg/mL</td></tr>
+                            <tr style="background:#FFFFFF"><td>Puro</td><td>100 mL puro (10 fr. 10 mL)</td><td>50 mcg/mL</td></tr>
+                            <tr style="background:${t.row}"><td>Diluído</td><td>40mL (2.000mcg) + 160mL SF</td><td>10 mcg/mL</td></tr>
                         </tbody>
                     </table>
 
-                    <div class="soft-box" style="background:${t.soft}">
-                        • Antídoto (antagonista opioide): <strong>Naloxona</strong><br>
-                        • Bolus rápido pode causar rigidez de parede torácica e bradicardia
-                    </div>
-
-                    <div class="card-warn">⚠️ Opioide de alta potência: vigiar FR, SpO₂ e nível de sedação</div>
+                    <div class="card-warn">⚠️ Bolus rápido: rigidez torácica e depressão resp.</div>
                 `
             },
             {
                 id: 'uti-midazolam', mod: 'UTI', theme: 'purple',
-                title: 'DILUIÇÃO · MIDAZOLAM (SEDAÇÃO)',
-                ref: 'Protocolos de Sedoanalgesia em UTI / SCCM.',
+                title: 'DILUIÇÃO · MIDAZOLAM',
+                ref: 'Sedoanalgesia / SCCM.',
                 body: (t) => `
                     <div class="hero-panel" style="background:${t.soft}">
                         <div class="hero-art">${svgArt('art-pump', 52, 52)}</div>
                         <div class="hero-pills">
                             <div class="white-pill">Ampola: <strong style="color:${t.dark}">50 mg / 10 mL</strong> (5 mg/mL)</div>
-                            <div class="white-pill">Diluente: <strong style="color:${t.dark}">SF 0,9% ou SG 5%</strong></div>
-                            <div class="white-pill">Alvo habitual: <strong style="color:${t.dark}">RASS -1 a -2</strong></div>
+                            <div class="white-pill">Alvo: <strong style="color:${t.dark}">RASS -1/-2</strong> · Antídoto: <strong style="color:${t.dark}">Flumazenil</strong></div>
                         </div>
                     </div>
 
-                    <div class="sec-heading" style="color:${t.dark}">PREPARO PADRÃO EM BOMBA</div>
+                    <div class="sec-heading" style="color:${t.dark}">PREPARO EM BOMBA</div>
                     <table class="card-table">
-                        <thead><tr><th style="background:${t.main}">ESQUEMA</th><th style="background:${t.main}">PREPARO</th><th style="background:${t.main}">CONC. FINAL</th></tr></thead>
+                        <thead><tr><th style="background:${t.main}">ESQUEMA</th><th style="background:${t.main}">PREPARO</th><th style="background:${t.main}">CONC.</th></tr></thead>
                         <tbody>
-                            <tr style="background:#FFFFFF"><td>Padrão (1:1)</td><td>3 amp (30 mL = 150 mg) + 120 mL SF</td><td>1 mg/mL</td></tr>
-                            <tr style="background:${t.row}"><td>Concentrada</td><td>4 amp (40 mL = 200 mg) + 60 mL SF</td><td>2 mg/mL</td></tr>
+                            <tr style="background:#FFFFFF"><td>Padrão</td><td>3 amp (150mg) + 120mL SF</td><td>1 mg/mL</td></tr>
+                            <tr style="background:${t.row}"><td>Concent.</td><td>4 amp (200mg) + 60mL SF</td><td>2 mg/mL</td></tr>
                         </tbody>
                     </table>
 
-                    <div class="soft-box" style="background:${t.soft}">
-                        • Antídoto benzodiazepínico: <strong>Flumazenil</strong><br>
-                        • Meia-vida prolongada em idosos, obesos e insuficiência renal/hepática
-                    </div>
-
-                    <div class="card-warn">⚠️ Pode causar hipotensão na indução e depressão respiratória</div>
+                    <div class="card-warn">⚠️ Hipotensão · acumula em IR / IH e idosos</div>
                 `
             },
 
@@ -986,40 +1242,39 @@
             {
                 id: 'm01-01', mod: 'CALC', theme: 'teal',
                 title: 'GOTEJAMENTO · MACRO E MICRO',
-                ref: 'Valores arredondados para o número inteiro mais próximo.',
+                ref: 'Valores arredondados ao inteiro mais próximo.',
                 body: (t) => `
                     <div class="hero-panel" style="background:${t.soft}">
                         <div class="hero-art">${svgArt('art-iv', 48, 52)}</div>
                         <div class="hero-pills">
-                            <div class="white-pill">Macrogotas/min = <strong style="color:${t.dark}">V ÷ (T × 3)</strong></div>
-                            <div class="white-pill">Microgotas/min = <strong style="color:${t.dark}">V ÷ T</strong></div>
+                            <div class="white-pill">Macro = <strong style="color:${t.dark}">V ÷ (T × 3)</strong> · Micro = <strong style="color:${t.dark}">V ÷ T</strong></div>
                             <div class="white-pill">1 mL = <strong style="color:${t.dark}">20 gts</strong> = <strong style="color:${t.dark}">60 mgts</strong></div>
                         </div>
                     </div>
-                    <div class="sec-heading" style="color:${t.dark}">MACROGOTAS POR MINUTO</div>
+                    <div class="sec-heading" style="color:${t.dark}">MACROGOTAS / MIN</div>
                     <table class="card-table">
-                        <thead><tr><th style="background:${t.main}">VOLUME</th><th style="background:${t.main}">6 H</th><th style="background:${t.main}">8 H</th><th style="background:${t.main}">12 H</th><th style="background:${t.main}">24 H</th></tr></thead>
+                        <thead><tr><th style="background:${t.main}">VOL.</th><th style="background:${t.main}">6H</th><th style="background:${t.main}">8H</th><th style="background:${t.main}">12H</th><th style="background:${t.main}">24H</th></tr></thead>
                         <tbody>
-                            <tr style="background:#FFFFFF"><td>250 mL</td><td>14</td><td>10</td><td>7</td><td>3</td></tr>
-                            <tr style="background:${t.row}"><td>500 mL</td><td>28</td><td>21</td><td>14</td><td>7</td></tr>
-                            <tr style="background:#FFFFFF"><td>1000 mL</td><td>56</td><td>42</td><td>28</td><td>14</td></tr>
+                            <tr style="background:#FFFFFF"><td>250mL</td><td>14</td><td>10</td><td>7</td><td>3</td></tr>
+                            <tr style="background:${t.row}"><td>500mL</td><td>28</td><td>21</td><td>14</td><td>7</td></tr>
+                            <tr style="background:#FFFFFF"><td>1000mL</td><td>56</td><td>42</td><td>28</td><td>14</td></tr>
                         </tbody>
                     </table>
-                    <div class="sec-heading" style="color:${t.dark}">MICROGOTAS POR MINUTO</div>
+                    <div class="sec-heading" style="color:${t.dark}">MICROGOTAS / MIN</div>
                     <table class="card-table">
-                        <thead><tr><th style="background:${t.main}">VOLUME</th><th style="background:${t.main}">6 H</th><th style="background:${t.main}">8 H</th><th style="background:${t.main}">12 H</th><th style="background:${t.main}">24 H</th></tr></thead>
+                        <thead><tr><th style="background:${t.main}">VOL.</th><th style="background:${t.main}">6H</th><th style="background:${t.main}">8H</th><th style="background:${t.main}">12H</th><th style="background:${t.main}">24H</th></tr></thead>
                         <tbody>
-                            <tr style="background:#FFFFFF"><td>250 mL</td><td>42</td><td>31</td><td>21</td><td>10</td></tr>
-                            <tr style="background:${t.row}"><td>500 mL</td><td>83</td><td>63</td><td>42</td><td>21</td></tr>
+                            <tr style="background:#FFFFFF"><td>250mL</td><td>42</td><td>31</td><td>21</td><td>10</td></tr>
+                            <tr style="background:${t.row}"><td>500mL</td><td>83</td><td>63</td><td>42</td><td>21</td></tr>
                         </tbody>
                     </table>
-                    <div class="card-warn">⚠️ Confira contando as gotas por 1 minuto inteiro</div>
+                    <div class="card-warn">⚠️ Conte as gotas por 1 minuto inteiro</div>
                 `
             },
             {
                 id: 'm01-02', mod: 'CALC', theme: 'teal',
                 title: 'GOTEJAMENTO EM MINUTOS',
-                ref: 'Cálculos de Enfermagem (Padrão).',
+                ref: 'Cálculos de Enfermagem.',
                 body: (t) => `
                     <div class="hero-panel" style="background:${t.soft}">
                         <div class="hero-pills">
@@ -1027,13 +1282,12 @@
                             <div class="white-pill">Micro = <strong style="color:${t.dark}">(V × 60) ÷ min</strong></div>
                         </div>
                     </div>
-                    <div class="sec-heading" style="color:${t.dark}">EXEMPLO PRÁTICO</div>
                     <div class="soft-box" style="background:${t.soft}">
-                        Infundir <strong>100 mL em 30 min</strong> (macrogotas):<br>
-                        (100 × 20) ÷ 30 = 2000 ÷ 30 = 66,6
+                        <strong>Ex.:</strong> <strong>100 mL em 30 min</strong> (macro):<br>
+                        (100 × 20) ÷ 30 = 66,6
                     </div>
                     <div class="center-highlight solid" style="background:${t.main}">≈ 67 gts/min</div>
-                    <div class="card-warn">⚠️ Use a fórmula em minutos sempre que o tempo vier em min</div>
+                    <div class="card-warn">⚠️ Use em minutos quando o tempo vier em min</div>
                 `
             },
             {
@@ -1043,112 +1297,85 @@
                 body: (t) => `
                     <div class="hero-panel" style="background:${t.soft}">
                         <div class="hero-pills">
-                            <div class="white-pill">Regra: <strong style="color:${t.dark}">% = gramas em 100 mL</strong></div>
-                            <div class="white-pill">Falta = <strong style="color:${t.dark}">Precisa − Tem</strong></div>
+                            <div class="white-pill">% = <strong style="color:${t.dark}">g em 100 mL</strong> · Falta = <strong style="color:${t.dark}">Precisa − Tem</strong></div>
                         </div>
                     </div>
-                    <div class="sec-heading" style="color:${t.dark}">PASSO A PASSO</div>
                     <ul class="step-list">
-                        <li class="step-row"><span class="step-num" style="background:${t.main}">1</span><span>Calcule quantas gramas precisa no volume final</span></li>
-                        <li class="step-row"><span class="step-num" style="background:${t.main}">2</span><span>Calcule quantas gramas já tem no soro base</span></li>
-                        <li class="step-row"><span class="step-num" style="background:${t.main}">3</span><span>Subtraia o que tem do que precisa para achar o que falta</span></li>
-                        <li class="step-row"><span class="step-num" style="background:${t.main}">4</span><span>Divida as gramas que faltam pela concentração da ampola</span></li>
+                        <li class="step-row"><span class="step-num" style="background:${t.main}">1</span><span>Calcule <strong>g necessárias</strong> e <strong>g que já tem</strong></span></li>
+                        <li class="step-row"><span class="step-num" style="background:${t.main}">2</span><span>Subtraia e divida pela <strong>g da ampola</strong></span></li>
                     </ul>
                     <div class="soft-box" style="background:${t.soft}">
-                        <strong>Exemplo:</strong> SG 10% 500 mL usando SG 5% 500 mL + glicose 50% (10 mL = 5g).<br>
-                        Precisa: <strong>50g</strong> · Tem: <strong>25g</strong> · Falta: <strong>25g</strong> → 25 ÷ 5 = <strong>5 ampolas</strong>.
+                        <strong>Ex.:</strong> SG 10% 500mL (precisa 50g) usando SG 5% (tem 25g) + glicose 50% (10mL = 5g): falta 25g = <strong>5 ampolas</strong>.
                     </div>
                 `
             },
             {
                 id: 'm01-04', mod: 'CALC', theme: 'teal',
                 title: 'DILUIÇÃO DE HEPARINA',
-                ref: 'Protocolos de Segurança / ANVISA.',
+                ref: 'Segurança / ANVISA.',
                 body: (t) => `
                     <div class="hero-panel" style="background:${t.soft}">
                         <div class="hero-pills">
-                            <div class="white-pill">Frasco padrão: <strong style="color:${t.dark}">5.000 UI/mL</strong> (5 mL = 25.000 UI)</div>
-                            <div class="white-pill">Alvo bomba: <strong style="color:${t.dark}">100 UI/mL</strong></div>
+                            <div class="white-pill">Frasco: <strong style="color:${t.dark}">5.000 UI/mL</strong> · Bomba: <strong style="color:${t.dark}">100 UI/mL</strong></div>
                         </div>
                     </div>
-                    <div class="sec-heading" style="color:${t.dark}">PREPARO PARA BOMBA (50 ML)</div>
                     <ul class="step-list">
-                        <li class="step-row"><span class="step-num" style="background:${t.main}">1</span><span>Aspire <strong>1 mL</strong> de heparina (5.000 UI)</span></li>
-                        <li class="step-row"><span class="step-num" style="background:${t.main}">2</span><span>Complete com <strong>49 mL</strong> de SF 0,9% (total 50 mL)</span></li>
+                        <li class="step-row"><span class="step-num" style="background:${t.main}">1</span><span><strong>1 mL</strong> heparina (5.000 UI) + <strong>49 mL</strong> SF 0,9%</span></li>
                     </ul>
                     <div class="center-highlight solid" style="background:${t.main}">5.000 UI ÷ 50 mL = 100 UI/mL</div>
-                    <div class="card-warn">⚠️ Medicamento de alta vigilância: exige dupla checagem</div>
+                    <div class="card-warn">⚠️ Alta vigilância: dupla checagem obrigatória</div>
                 `
             },
             {
                 id: 'm01-05', mod: 'CALC', theme: 'teal',
                 title: 'CÁLCULO DE INSULINA',
-                ref: 'Diretrizes da Sociedade Brasileira de Diabetes · ANVISA.',
+                ref: 'SBD / ANVISA.',
                 body: (t) => `
                     <div class="hero-panel" style="background:${t.soft}">
                         <div class="hero-art">${svgArt('art-insulin', 48, 52)}</div>
                         <div class="hero-pills">
-                            <div class="white-pill">Frasco padrão: <strong style="color:${t.dark}">100 UI/mL</strong></div>
-                            <div class="white-pill">10 UI = <strong style="color:${t.dark}">0,1 mL</strong> · 100 UI = <strong style="color:${t.dark}">1 mL</strong></div>
+                            <div class="white-pill">Frasco: <strong style="color:${t.dark}">100 UI/mL</strong> · 10 UI = <strong style="color:${t.dark}">0,1 mL</strong></div>
                         </div>
                     </div>
-                    <div class="center-highlight outline">
-                        <div style="font-size:0.68rem;letter-spacing:0.6px;margin-bottom:2px">EQUIVALÊNCIA BASE</div>
-                        1 UI = 0,01 mL
-                    </div>
+                    <div class="center-highlight outline">1 UI = 0,01 mL</div>
                     <div class="soft-box" style="background:${t.soft}">
-                        • Seringa de <strong>1 mL</strong> = até 100 UI<br>
-                        • Seringa de <strong>0,5 mL</strong> = até 50 UI<br>
-                        • Seringa de <strong>0,3 mL</strong> = até 30 UI
+                        Seringas: <strong>1 mL</strong> (100 UI) · <strong>0,5 mL</strong> (50 UI) · <strong>0,3 mL</strong> (30 UI)
                     </div>
-                    <div class="card-warn">⚠️ Use seringa graduada em UI; hipoglicemia se glicemia &lt; 70 mg/dL</div>
+                    <div class="card-warn">⚠️ Hipoglicemia se glicemia &lt; 70 mg/dL</div>
                 `
             },
             {
                 id: 'm01-06', mod: 'CALC', theme: 'teal',
-                title: 'DILUIÇÃO DE PENICILINA CRISTALINA',
+                title: 'PENICILINA CRISTALINA',
                 ref: 'Manuais de Diluição.',
                 body: (t) => `
                     <div class="hero-panel" style="background:${t.soft}">
                         <div class="hero-pills">
-                            <div class="white-pill">Frasco: <strong style="color:${t.dark}">5.000.000 UI</strong></div>
-                            <div class="white-pill">Considere o volume do pó (~2 mL)</div>
+                            <div class="white-pill">Frasco: <strong style="color:${t.dark}">5.000.000 UI</strong> (pó ≈ 2 mL)</div>
                         </div>
                     </div>
                     <table class="card-table">
-                        <thead><tr><th style="background:${t.main}">DILUENTE (AD)</th><th style="background:${t.main}">VOLUME FINAL</th><th style="background:${t.main}">CONCENTRAÇÃO</th></tr></thead>
+                        <thead><tr><th style="background:${t.main}">AD</th><th style="background:${t.main}">VOL. FINAL</th><th style="background:${t.main}">CONC.</th></tr></thead>
                         <tbody>
                             <tr style="background:#FFFFFF"><td>8 mL</td><td>10 mL</td><td>500.000 UI/mL</td></tr>
                             <tr style="background:${t.row}"><td>6 mL</td><td>8 mL</td><td>625.000 UI/mL</td></tr>
                         </tbody>
                     </table>
                     <div class="soft-box" style="background:${t.soft}">
-                        <strong>Exemplo:</strong> Prescrito 2.000.000 UI com solução a 500.000 UI/mL:<br>
-                        2.000.000 ÷ 500.000 = <strong>4 mL</strong>.
+                        <strong>Ex.:</strong> 2.000.000 UI ÷ 500.000 = <strong>4 mL</strong>.
                     </div>
                 `
             },
             {
                 id: 'm01-07', mod: 'CALC', theme: 'teal',
                 title: 'DOSE POR PESO (MG/KG)',
-                ref: 'Gotas por mL variam entre fabricantes: confira a bula.',
+                ref: 'Confira a bula e dose máxima.',
                 body: (t) => `
-                    <div class="hero-panel" style="background:${t.soft}">
-                        <div class="hero-pills">
-                            <div class="white-pill">Dose = <strong style="color:${t.dark}">mg/kg × peso</strong></div>
-                            <div class="white-pill">Divida pelo <strong style="color:${t.dark}">nº de tomadas</strong></div>
-                            <div class="white-pill">Confira a <strong style="color:${t.dark}">dose máxima</strong></div>
-                        </div>
-                    </div>
-                    <div class="center-highlight outline">
-                        <div style="font-size:0.68rem;letter-spacing:0.6px;margin-bottom:2px">FÓRMULA</div>
-                        mL = (mg/kg × peso) ÷ concentração (mg/mL)
-                    </div>
+                    <div class="center-highlight outline">mL = (mg/kg × peso) ÷ conc. (mg/mL)</div>
                     <div class="soft-box" style="background:${t.soft}">
-                        <strong>Exemplo:</strong> Paracetamol 15 mg/kg · criança de 12 kg · solução 200 mg/mL:<br>
-                        15 × 12 = 180 mg → 180 ÷ 200 = <strong>0,9 mL</strong> (18 gotas se 20 gts/mL).
+                        <strong>Ex.:</strong> 15 mg/kg × 12 kg = 180 mg ÷ 200 mg/mL = <strong>0,9 mL</strong> (18 gts se 20 gts/mL).
                     </div>
-                    <div class="card-warn">⚠️ Pediatria: confirme o peso atual e a dose máxima</div>
+                    <div class="card-warn">⚠️ Pediatria: confirme peso atual e dose máx.</div>
                 `
             },
             {
@@ -1158,8 +1385,7 @@
                 body: (t) => `
                     <div class="hero-panel" style="background:${t.soft}">
                         <div class="hero-pills">
-                            <div class="white-pill">Tempo (min) = <strong style="color:${t.dark}">(Pressão × Fator) ÷ Fluxo</strong></div>
-                            <div class="white-pill">Fluxo em <strong style="color:${t.dark}">L/min</strong></div>
+                            <div class="white-pill">Min = <strong style="color:${t.dark}">(Pressão × Fator) ÷ L/min</strong></div>
                         </div>
                     </div>
                     <table class="card-table">
@@ -1171,82 +1397,71 @@
                         </tbody>
                     </table>
                     <div class="soft-box" style="background:${t.soft}">
-                        <strong>Exemplo:</strong> Cilindro E (100 kgf/cm²) a 2 L/min:<br>
-                        (100 × 0,28) ÷ 2 = 28 ÷ 2 = <strong>14 minutos</strong>.
+                        <strong>Ex.:</strong> 100 × 0,28 ÷ 2 L/min = <strong>14 min</strong>.
                     </div>
                 `
             },
             {
                 id: 'm01-09', mod: 'CALC', theme: 'teal',
-                title: 'INFUSÃO EM BOMBA (MCG/KG/MIN)',
+                title: 'BOMBA (MCG/KG/MIN)',
                 ref: 'Protocolos de UTI.',
                 body: (t) => `
                     <div class="hero-panel" style="background:${t.soft}">
                         <div class="hero-pills">
                             <div class="white-pill">mL/h = <strong style="color:${t.dark}">(Dose × Peso × 60) ÷ Conc.</strong></div>
-                            <div class="white-pill">Concentração em <strong style="color:${t.dark}">mcg/mL</strong></div>
                         </div>
                     </div>
                     <div class="soft-box" style="background:${t.soft}">
-                        <strong>Exemplo:</strong> Noradrenalina 0,1 mcg/kg/min · 70 kg · 8 mg/250 mL (32 mcg/mL):<br>
-                        (0,1 × 70 × 60) ÷ 32 = 420 ÷ 32 = <strong>13,1 mL/h</strong>.
+                        <strong>Ex.:</strong> 0,1 mcg/kg/min · 70 kg · 32 mcg/mL:<br>
+                        (0,1 × 70 × 60) ÷ 32 = <strong>13,1 mL/h</strong>.
                     </div>
-                    <div class="card-warn">⚠️ Confirme sempre a concentração da solução na bomba</div>
+                    <div class="card-warn">⚠️ Confirme concentração da bolsa/seringa</div>
                 `
             },
             {
                 id: 'm01-10', mod: 'CALC', theme: 'teal',
                 title: 'BALANÇO HÍDRICO (BH)',
-                ref: 'Semiologia em Enfermagem.',
+                ref: 'Semiologia.',
                 body: (t) => `
                     <div class="center-highlight solid" style="background:${t.main}">BH = GANHOS (+) − PERDAS (−)</div>
                     <div class="two-col">
-                        <div class="two-col-box" style="background:${t.soft}">
-                            <span class="box-t" style="color:${t.dark}">GANHOS (+)</span>
-                            VO, dieta, medicações EV, soros e hemoderivados
-                        </div>
-                        <div class="two-col-box" style="background:${t.soft}">
-                            <span class="box-t" style="color:${t.dark}">PERDAS (−)</span>
-                            Diurese, vômitos, drenos e evacuações líquidas
-                        </div>
+                        <div class="two-col-box" style="background:${t.soft}"><span class="box-t" style="color:${t.dark}">GANHOS (+)</span>VO, dieta, EV, soros, sangue</div>
+                        <div class="two-col-box" style="background:${t.soft}"><span class="box-t" style="color:${t.dark}">PERDAS (−)</span>Diurese, vômito, drenos, fezes</div>
                     </div>
-                    <div class="card-warn">⚠️ BH positivo = retenção · BH negativo = perda/desidratação</div>
+                    <div class="card-warn">⚠️ (+) retenção · (−) perda / desidratação</div>
                 `
             },
 
             // ================= AVALIAÇÃO =================
             {
                 id: 'm02-01', mod: 'AVAL', theme: 'indigo',
-                title: 'ESCALA DE COMA DE GLASGOW',
+                title: 'ESCALA DE GLASGOW',
                 ref: 'Teasdale G. / Trauma.',
                 body: (t) => `
                     <div class="hero-panel" style="background:${t.soft}">
                         <div class="hero-pills">
-                            <div class="white-pill">Grave: <strong style="color:${t.dark}">3–8</strong> · Moderado: <strong style="color:${t.dark}">9–12</strong> · Leve: <strong style="color:${t.dark}">13–15</strong></div>
+                            <div class="white-pill">Grave <strong style="color:${t.dark}">3–8</strong> · Mod. <strong style="color:${t.dark}">9–12</strong> · Leve <strong style="color:${t.dark}">13–15</strong></div>
                         </div>
                     </div>
                     <table class="card-table">
-                        <thead><tr><th style="background:${t.main}">OCULAR (4)</th><th style="background:${t.main}">VERBAL (5)</th><th style="background:${t.main}">MOTORA (6)</th></tr></thead>
+                        <thead><tr><th style="background:${t.main}">OCULAR</th><th style="background:${t.main}">VERBAL</th><th style="background:${t.main}">MOTORA</th></tr></thead>
                         <tbody>
-                            <tr style="background:#FFFFFF"><td>4. Espontânea</td><td>5. Orientada</td><td>6. Obedece</td></tr>
-                            <tr style="background:${t.row}"><td>3. Ao som</td><td>4. Confusa</td><td>5. Localiza</td></tr>
-                            <tr style="background:#FFFFFF"><td>2. À pressão</td><td>3. Palavras</td><td>4. Flexão normal</td></tr>
-                            <tr style="background:${t.row}"><td>1. Ausente</td><td>2. Sons</td><td>3. Flexão anormal</td></tr>
-                            <tr style="background:#FFFFFF"><td>—</td><td>1. Ausente</td><td>2. Extensão</td></tr>
-                            <tr style="background:${t.row}"><td>—</td><td>—</td><td>1. Ausente</td></tr>
+                            <tr style="background:#FFFFFF"><td>4 Espont.</td><td>5 Orient.</td><td>6 Obedece</td></tr>
+                            <tr style="background:${t.row}"><td>3 Som</td><td>4 Confusa</td><td>5 Localiza</td></tr>
+                            <tr style="background:#FFFFFF"><td>2 Pressão</td><td>3 Palavras</td><td>4 Flex. norm.</td></tr>
+                            <tr style="background:${t.row}"><td>1 Ausente</td><td>2 Sons</td><td>3 Flex. anorm.</td></tr>
+                            <tr style="background:#FFFFFF"><td>—</td><td>1 Ausente</td><td>2 Extensão</td></tr>
+                            <tr style="background:#FFFFFF"><td>—</td><td>—</td><td>1 Ausente</td></tr>
                         </tbody>
                     </table>
-                    <div class="card-warn">⚠️ Glasgow ≤ 8: avaliar via aérea definitiva (IOT)</div>
+                    <div class="card-warn">⚠️ Glasgow ≤ 8: avaliar via aérea (IOT)</div>
                 `
             },
             {
                 id: 'm02-02', mod: 'AVAL', theme: 'indigo',
                 title: 'ESCALA DE BRADEN (LPP)',
-                ref: 'Braden B. / Prevenção de Lesão por Pressão.',
+                ref: 'Prevenção de LPP.',
                 body: (t) => `
-                    <div class="soft-box" style="background:${t.soft}">
-                        <strong>Avalia:</strong> Percepção sensorial, Umidade, Atividade, Mobilidade, Nutrição, Fricção e Cisalhamento.
-                    </div>
                     <table class="card-table">
                         <thead><tr><th style="background:${t.main}">ESCORE</th><th style="background:${t.main}">RISCO DE LPP</th></tr></thead>
                         <tbody>
@@ -1256,17 +1471,14 @@
                             <tr style="background:#FFFFFF"><td>15 – 18</td><td>Baixo</td></tr>
                         </tbody>
                     </table>
-                    <div class="card-warn">⚠️ Mudança de decúbito a cada 2h e proteção de proeminências</div>
+                    <div class="card-warn">⚠️ Mudança de decúbito a cada 2h</div>
                 `
             },
             {
                 id: 'm02-03', mod: 'AVAL', theme: 'indigo',
                 title: 'ESCALA DE MORSE (QUEDA)',
-                ref: 'Morse J. / Segurança do Paciente.',
+                ref: 'Segurança do Paciente.',
                 body: (t) => `
-                    <div class="soft-box" style="background:${t.soft}">
-                        <strong>Itens:</strong> Histórico de queda, diagnóstico secundário, apoio p/ andar, terapia EV, marcha e estado mental.
-                    </div>
                     <table class="card-table">
                         <thead><tr><th style="background:${t.main}">ESCORE</th><th style="background:${t.main}">RISCO DE QUEDA</th></tr></thead>
                         <tbody>
@@ -1275,19 +1487,16 @@
                             <tr style="background:#FFFFFF"><td>≥ 45</td><td>Alto</td></tr>
                         </tbody>
                     </table>
-                    <div class="card-warn">⚠️ Cama baixa, grades elevadas, calçado antiderrapante e campainha</div>
+                    <div class="card-warn">⚠️ Grades elevadas, cama baixa, campainha</div>
                 `
             },
             {
                 id: 'm02-04', mod: 'AVAL', theme: 'indigo',
-                title: 'ESCALA DE FUGULIN (CARGA)',
+                title: 'ESCALA DE FUGULIN',
                 ref: 'Fugulin / COFEN.',
                 body: (t) => `
-                    <div class="soft-box" style="background:${t.soft}">
-                        Avalia dependência: Estado mental, oxigenação, SSVV, motilidade, deambulação, alimentação, cuidado corporal, eliminação e terapêutica.
-                    </div>
                     <table class="card-table">
-                        <thead><tr><th style="background:${t.main}">PONTOS</th><th style="background:${t.main}">TIPO DE CUIDADO</th></tr></thead>
+                        <thead><tr><th style="background:${t.main}">PONTOS</th><th style="background:${t.main}">CUIDADO</th></tr></thead>
                         <tbody>
                             <tr style="background:#FFFFFF"><td>9 – 12</td><td>Mínimos</td></tr>
                             <tr style="background:${t.row}"><td>13 – 18</td><td>Intermediários</td></tr>
@@ -1300,68 +1509,52 @@
             {
                 id: 'm02-05', mod: 'AVAL', theme: 'indigo',
                 title: 'SINAIS VITAIS POR IDADE',
-                ref: 'Valores de referência aproximados; considere o quadro clínico.',
+                ref: 'Referência clínica aproximada.',
                 body: (t) => `
                     <div class="hero-panel" style="background:${t.soft}">
                         <div class="hero-art">${svgArt('art-stetho', 52, 52)}</div>
                         <div class="hero-pills">
-                            <div class="white-pill">SpO₂ normal <strong style="color:${t.dark}">≥ 95%</strong></div>
-                            <div class="white-pill">PA adulto <strong style="color:${t.dark}">&lt; 120/80 mmHg</strong></div>
-                            <div class="white-pill">Dor: escala <strong style="color:${t.dark}">0 a 10</strong></div>
+                            <div class="white-pill">SpO₂ <strong style="color:${t.dark}">≥ 95%</strong> · PA <strong style="color:${t.dark}">&lt; 120/80</strong></div>
                         </div>
                     </div>
                     <table class="card-table">
-                        <thead><tr><th style="background:${t.main}">FAIXA ETÁRIA</th><th style="background:${t.main}">FC (BPM)</th><th style="background:${t.main}">FR (IRPM)</th></tr></thead>
+                        <thead><tr><th style="background:${t.main}">FAIXA</th><th style="background:${t.main}">FC</th><th style="background:${t.main}">FR</th></tr></thead>
                         <tbody>
-                            <tr style="background:${t.row}"><td>Recém-nascido</td><td>120–160</td><td>40–60</td></tr>
-                            <tr style="background:#FFFFFF"><td>Lactente (1–12 m)</td><td>100–160</td><td>30–50</td></tr>
-                            <tr style="background:${t.row}"><td>Pré-escolar (1–5 a)</td><td>80–130</td><td>20–30</td></tr>
-                            <tr style="background:#FFFFFF"><td>Escolar (6–12 a)</td><td>70–110</td><td>18–25</td></tr>
+                            <tr style="background:${t.row}"><td>RN</td><td>120–160</td><td>40–60</td></tr>
+                            <tr style="background:#FFFFFF"><td>Lactente</td><td>100–160</td><td>30–50</td></tr>
+                            <tr style="background:#FFFFFF"><td>Pré-esc.</td><td>80–130</td><td>20–30</td></tr>
+                            <tr style="background:#FFFFFF"><td>Escolar</td><td>70–110</td><td>18–25</td></tr>
                             <tr style="background:${t.row}"><td>Adulto</td><td>60–100</td><td>12–20</td></tr>
                         </tbody>
                     </table>
-                    <div class="sec-heading" style="color:${t.dark}">TEMPERATURA AXILAR</div>
                     <div class="quad-grid">
-                        <div class="quad-cell" style="background:#DBEAFE;color:#1E40AF"><span class="q-val">&lt; 35</span><span class="q-lbl">HIPOTERMIA</span></div>
-                        <div class="quad-cell" style="background:#DCFCE7;color:#166534"><span class="q-val">36–37,2</span><span class="q-lbl">AFEBRIL</span></div>
-                        <div class="quad-cell" style="background:#FEF3C7;color:#92400E"><span class="q-val">37,3–37,7</span><span class="q-lbl">FEBRÍCULA</span></div>
-                        <div class="quad-cell" style="background:#FEE2E2;color:#991B1B"><span class="q-val">≥ 37,8</span><span class="q-lbl">FEBRE</span></div>
-                    </div>
-                    <div class="two-col">
-                        <div class="two-col-box" style="background:${t.soft}"><span class="box-t" style="color:${t.dark}">FC</span>Taquicardia &gt; 100 · Bradicardia &lt; 60</div>
-                        <div class="two-col-box" style="background:${t.soft}"><span class="box-t" style="color:${t.dark}">FR</span>Taquipneia &gt; 20 · Bradipneia &lt; 12</div>
+                        <div class="quad-cell" style="background:#DBEAFE;color:#1E40AF"><span class="q-val">&lt;35</span><span class="q-lbl">HIPO</span></div>
+                        <div class="quad-cell" style="background:#DCFCE7;color:#166534"><span class="q-val">36–37,2</span><span class="q-lbl">NORMAL</span></div>
+                        <div class="quad-cell" style="background:#FEF3C7;color:#92400E"><span class="q-val">37,3–7</span><span class="q-lbl">FEBRÍC.</span></div>
+                        <div class="quad-cell" style="background:#FEE2E2;color:#991B1B"><span class="q-val">≥37,8</span><span class="q-lbl">FEBRE</span></div>
                     </div>
                 `
             },
             {
                 id: 'm02-06', mod: 'AVAL', theme: 'indigo',
                 title: 'AVALIAÇÃO DA DOR',
-                ref: 'Dor é o 5º sinal vital.',
+                ref: '5º sinal vital.',
                 body: (t) => `
-                    <div class="hero-panel column-hero" style="background:${t.soft}">
-                        <div style="width:100%;display:flex;justify-content:center">${svgArt('art-pain', 84, 46)}</div>
-                    </div>
                     <div class="quad-grid">
                         <div class="quad-cell" style="background:#DCFCE7;color:#166534"><span class="q-val">0</span><span class="q-lbl">SEM DOR</span></div>
                         <div class="quad-cell" style="background:#FEF9C3;color:#854D0E"><span class="q-val">1–3</span><span class="q-lbl">LEVE</span></div>
-                        <div class="quad-cell" style="background:#FFEDD5;color:#9A3412"><span class="q-val">4–6</span><span class="q-lbl">MODERADA</span></div>
+                        <div class="quad-cell" style="background:#FFEDD5;color:#9A3412"><span class="q-val">4–6</span><span class="q-lbl">MODER.</span></div>
                         <div class="quad-cell" style="background:#FEE2E2;color:#991B1B"><span class="q-val">7–10</span><span class="q-lbl">INTENSA</span></div>
                     </div>
-                    <div class="sec-heading" style="color:${t.dark}">ESCALA CERTA PARA CADA PACIENTE</div>
                     <table class="card-table">
-                        <thead><tr><th style="background:${t.main}">PACIENTE</th><th style="background:${t.main}">ESCALA</th></tr></thead>
+                        <thead><tr><th style="background:${t.main}">PERFIL</th><th style="background:${t.main}">ESCALA</th></tr></thead>
                         <tbody>
-                            <tr style="background:#FFFFFF"><td>Adulto consciente</td><td>Numérica 0–10 (EVN)</td></tr>
-                            <tr style="background:${t.row}"><td>Criança ≥ 3 anos</td><td>Faces (Wong-Baker)</td></tr>
-                            <tr style="background:#FFFFFF"><td>Recém-nascido</td><td>NIPS</td></tr>
-                            <tr style="background:${t.row}"><td>Sedado / intubado</td><td>BPS</td></tr>
-                            <tr style="background:#FFFFFF"><td>Demência avançada</td><td>PAINAD</td></tr>
+                            <tr style="background:#FFFFFF"><td>Adulto</td><td>Numérica 0–10</td></tr>
+                            <tr style="background:${t.row}"><td>Criança ≥3a</td><td>Faces (Wong-Baker)</td></tr>
+                            <tr style="background:#FFFFFF"><td>RN / Sedado</td><td>NIPS / BPS</td></tr>
                         </tbody>
                     </table>
-                    <div class="soft-box" style="background:${t.soft}">
-                        <strong>Registrar:</strong> Local · intensidade · tipo · início e duração · o que melhora ou piora.
-                    </div>
-                    <div class="card-warn">⚠️ Reavalie 30–60 min após a analgesia</div>
+                    <div class="card-warn">⚠️ Reavalie 30–60 min após analgesia</div>
                 `
             },
 
@@ -1369,144 +1562,116 @@
             {
                 id: 'm03-01', mod: 'FARM', theme: 'amber',
                 title: 'OS 9 CERTOS DA MEDICAÇÃO',
-                ref: 'Protocolo de Segurança na Prescrição, Uso e Administração de Medicamentos (MS/Anvisa).',
+                ref: 'MS / ANVISA.',
                 body: (t) => `
-                    <div class="hero-panel column-hero" style="background:${t.soft}">
-                        <div style="width:100%;display:flex;justify-content:center">${svgArt('art-meds', 62, 50)}</div>
-                    </div>
                     <div class="certos-grid">
-                        <div class="certo-card" style="background:${t.soft}"><span class="step-num" style="background:${t.main}">1</span><div><span class="c-title">Paciente</span><span class="c-sub">Nome completo + 2 identificadores</span></div></div>
-                        <div class="certo-card" style="background:${t.soft}"><span class="step-num" style="background:${t.main}">2</span><div><span class="c-title">Medicamento</span><span class="c-sub">Confira o rótulo 3 vezes</span></div></div>
-                        <div class="certo-card" style="background:${t.soft}"><span class="step-num" style="background:${t.main}">3</span><div><span class="c-title">Dose</span><span class="c-sub">Dupla checagem nas de alta vigilância</span></div></div>
-                        <div class="certo-card" style="background:${t.soft}"><span class="step-num" style="background:${t.main}">4</span><div><span class="c-title">Via</span><span class="c-sub">Compatível com a forma prescrita</span></div></div>
-                        <div class="certo-card" style="background:${t.soft}"><span class="step-num" style="background:${t.main}">5</span><div><span class="c-title">Hora</span><span class="c-sub">Respeite o aprazamento</span></div></div>
-                        <div class="certo-card" style="background:${t.soft}"><span class="step-num" style="background:${t.main}">6</span><div><span class="c-title">Registro</span><span class="c-sub">Checar e assinar após administrar</span></div></div>
-                        <div class="certo-card" style="background:${t.soft}"><span class="step-num" style="background:${t.main}">7</span><div><span class="c-title">Orientação</span><span class="c-sub">Explique ao paciente o que é e para quê</span></div></div>
-                        <div class="certo-card" style="background:${t.soft}"><span class="step-num" style="background:${t.main}">8</span><div><span class="c-title">Forma</span><span class="c-sub">Apresentação adequada (ex.: triturar?)</span></div></div>
-                        <div class="certo-card full" style="background:${t.soft}"><span class="step-num" style="background:${t.main}">9</span><div><span class="c-title">Resposta</span><span class="c-sub">Observe o efeito e reações</span></div></div>
+                        <div class="certo-card" style="background:${t.soft}"><span class="step-num" style="background:${t.main}">1</span><div><span class="c-title">Paciente</span></div></div>
+                        <div class="certo-card" style="background:${t.soft}"><span class="step-num" style="background:${t.main}">2</span><div><span class="c-title">Medicamento</span></div></div>
+                        <div class="certo-card" style="background:${t.soft}"><span class="step-num" style="background:${t.main}">3</span><div><span class="c-title">Dose</span></div></div>
+                        <div class="certo-card" style="background:${t.soft}"><span class="step-num" style="background:${t.main}">4</span><div><span class="c-title">Via</span></div></div>
+                        <div class="certo-card" style="background:${t.soft}"><span class="step-num" style="background:${t.main}">5</span><div><span class="c-title">Hora</span></div></div>
+                        <div class="certo-card" style="background:${t.soft}"><span class="step-num" style="background:${t.main}">6</span><div><span class="c-title">Registro</span></div></div>
+                        <div class="certo-card" style="background:${t.soft}"><span class="step-num" style="background:${t.main}">7</span><div><span class="c-title">Orientação</span></div></div>
+                        <div class="certo-card" style="background:${t.soft}"><span class="step-num" style="background:${t.main}">8</span><div><span class="c-title">Forma</span></div></div>
+                        <div class="certo-card full" style="background:${t.soft}"><span class="step-num" style="background:${t.main}">9</span><div><span class="c-title">Resposta e Reações</span></div></div>
                     </div>
-                    <div class="card-warn">⚠️ Na dúvida, não administre: confirme com a prescrição</div>
+                    <div class="card-warn">⚠️ Na dúvida, não administre</div>
                 `
             },
             {
                 id: 'm03-02', mod: 'FARM', theme: 'amber',
-                title: 'DROGAS VASOATIVAS (DVA)',
-                ref: 'Protocolos de UTI / AMIB.',
+                title: 'DROGAS VASOATIVAS',
+                ref: 'UTI / AMIB.',
                 body: (t) => `
                     <div class="stripe-list">
-                        <div class="stripe-item" style="background:${t.soft}"><span class="k">Noradrenalina</span><span class="v">Vasoconstritor (1ª escolha choque séptico)</span></div>
-                        <div class="stripe-item" style="background:#FFFFFF"><span class="k">Dobutamina</span><span class="v">Inotrópico (contratilidade miocárdica)</span></div>
-                        <div class="stripe-item" style="background:${t.soft}"><span class="k">Nitroprussiato</span><span class="v">Vasodilatador potente (proteger da luz)</span></div>
-                        <div class="stripe-item" style="background:#FFFFFF"><span class="k">Adrenalina</span><span class="v">PCR e anafilaxia</span></div>
+                        <div class="stripe-item" style="background:${t.soft}"><span class="k">Noradrenalina</span><span class="v">Vasoconstritor</span></div>
+                        <div class="stripe-item" style="background:#FFFFFF"><span class="k">Dobutamina</span><span class="v">Inotrópico</span></div>
+                        <div class="stripe-item" style="background:${t.soft}"><span class="k">Nitroprussiato</span><span class="v">Vasodilatador (luz)</span></div>
+                        <div class="stripe-item" style="background:#FFFFFF"><span class="k">Adrenalina</span><span class="v">PCR / Anafilaxia</span></div>
                     </div>
-                    <div class="card-warn">⚠️ Nunca interrompa abruptamente · use bomba de infusão</div>
+                    <div class="card-warn">⚠️ Nunca desligue abruptamente</div>
                 `
             },
             {
                 id: 'm03-03', mod: 'FARM', theme: 'amber',
-                title: 'MEDICAMENTOS DE ALTA VIGILÂNCIA',
+                title: 'ALTA VIGILÂNCIA (MAV)',
                 ref: 'ISMP Brasil.',
                 body: (t) => `
-                    <div class="soft-box" style="background:${t.soft}">
-                        Exigem <strong>dupla checagem</strong> e identificação diferenciada por maior risco de dano grave em erro.
-                    </div>
                     <table class="card-table">
                         <thead><tr><th style="background:${t.main}">CLASSE</th><th style="background:${t.main}">EXEMPLOS</th></tr></thead>
                         <tbody>
                             <tr style="background:#FFFFFF"><td>Vasoativos</td><td>Noradrenalina, Dobutamina</td></tr>
-                            <tr style="background:${t.row}"><td>Anticoagulantes</td><td>Heparina, Enoxaparina</td></tr>
-                            <tr style="background:#FFFFFF"><td>Eletrólitos Conc.</td><td>KCl 19,1% ou 10%, NaCl 20%</td></tr>
+                            <tr style="background:${t.row}"><td>Anticoag.</td><td>Heparina, Enoxaparina</td></tr>
+                            <tr style="background:#FFFFFF"><td>Eletrólitos</td><td>KCl conc., NaCl 20%</td></tr>
                             <tr style="background:${t.row}"><td>Insulinas</td><td>Regular, NPH</td></tr>
                             <tr style="background:#FFFFFF"><td>Opioides</td><td>Morfina, Fentanil</td></tr>
                         </tbody>
                     </table>
+                    <div class="card-warn">⚠️ Exige dupla checagem</div>
                 `
             },
             {
                 id: 'm03-04', mod: 'FARM', theme: 'amber',
                 title: 'ANTIBIÓTICOS · CUIDADOS',
-                ref: 'Guia de Antimicrobianos.',
+                ref: 'Antimicrobianos.',
                 body: (t) => `
-                    <div class="hero-panel" style="background:${t.soft}">
-                        <div class="hero-pills">
-                            <div class="white-pill">Horário <strong style="color:${t.dark}">rigoroso</strong> (nível sérico e resistência)</div>
-                            <div class="white-pill">Respeite o <strong style="color:${t.dark}">tempo de infusão</strong> da bula</div>
-                        </div>
-                    </div>
                     <div class="soft-box" style="background:${t.soft}">
-                        • <strong>Vancomicina:</strong> infundir lentamente (1h–2h) para reduzir risco de reação infusional.<br>
-                        • <strong>Incompatibilidades:</strong> evite misturar ou correr junto com soluções incompatíveis (ex.: cálcio).
+                        • <strong>Horário rigoroso</strong> e <strong>tempo de infusão</strong><br>
+                        • <strong>Vancomicina:</strong> infusão lenta (1h–2h)<br>
+                        • Evite incompatibilidades na mesma via
                     </div>
                 `
             },
             {
                 id: 'm03-05', mod: 'FARM', theme: 'amber',
-                title: 'ANTICOAGULANTES E ANTÍDOTOS',
-                ref: 'Farmacologia Clínica.',
+                title: 'ANTICOAGULANTES / ANTÍDOTOS',
+                ref: 'Farmacologia.',
                 body: (t) => `
                     <table class="card-table">
-                        <thead><tr><th style="background:${t.main}">ANTICOAGULANTE</th><th style="background:${t.main}">ANTÍDOTO / CONTROLE</th></tr></thead>
+                        <thead><tr><th style="background:${t.main}">FÁRMACO</th><th style="background:${t.main}">ANTÍDOTO</th></tr></thead>
                         <tbody>
-                            <tr style="background:#FFFFFF"><td>Heparina (HNF)</td><td>Protamina · Monitorar TTPa</td></tr>
-                            <tr style="background:${t.row}"><td>Enoxaparina (HBPM)</td><td>Protamina (parcial) · SC no abdômen</td></tr>
-                            <tr style="background:#FFFFFF"><td>Varfarina</td><td>Vitamina K · Monitorar INR</td></tr>
+                            <tr style="background:#FFFFFF"><td>Heparina (HNF)</td><td>Protamina (TTPa)</td></tr>
+                            <tr style="background:${t.row}"><td>Enoxaparina</td><td>Protamina (parcial)</td></tr>
+                            <tr style="background:#FFFFFF"><td>Varfarina</td><td>Vitamina K (INR)</td></tr>
                         </tbody>
                     </table>
-                    <div class="soft-box" style="background:${t.soft}">
-                        Na aplicação SC de enoxaparina: não aspirar e não massagear o local.
-                    </div>
-                    <div class="card-warn">⚠️ Vigiar sangramentos: gengivorragia, equimoses e hematúria</div>
+                    <div class="card-warn">⚠️ Enoxaparina SC: não aspirar/massagear</div>
                 `
             },
 
             // ================= URGÊNCIA =================
             {
                 id: 'm04-01', mod: 'URG', theme: 'coral',
-                title: 'DOR TORÁCICA · INFARTO',
-                ref: 'Ref.: Diretrizes da Sociedade Brasileira de Cardiologia.',
+                title: 'DOR TORÁCICA · IAM',
+                ref: 'SBC.',
                 body: (t) => `
                     <div class="hero-panel" style="background:${t.soft}">
                         <div class="hero-art">${svgArt('art-heart', 52, 52)}</div>
                         <div class="hero-pills">
-                            <div class="white-pill">ECG em até <strong style="color:${t.dark}">10 minutos</strong></div>
-                            <div class="white-pill">Dor em aperto, <strong style="color:${t.dark}">irradiada</strong></div>
-                            <div class="white-pill">Monitorize e acesso venoso</div>
+                            <div class="white-pill">ECG em até <strong style="color:${t.dark}">10 min</strong></div>
+                            <div class="white-pill">O₂ só se <strong style="color:${t.dark}">SpO₂ &lt; 90%</strong></div>
                         </div>
                     </div>
-                    <div class="sec-heading" style="color:${t.dark}">SINAIS DE ALERTA</div>
                     <div class="soft-box" style="background:${t.soft}">
-                        Dor no peito em aperto ou queimação · irradia para braço esquerdo, mandíbula ou costas · sudorese · náusea · falta de ar
+                        Dor em aperto (braço E, mandíbula, dorso), sudorese, dispneia. AAS mastigado se prescrito + troponina.
                     </div>
-                    <div class="sec-heading" style="color:${t.dark}">CONDUTA INICIAL (CONFORME PROTOCOLO)</div>
-                    <div class="stripe-list">
-                        <div class="stripe-item" style="background:#FFFFFF"><span class="k">ECG</span><span class="v">Em até 10 min da chegada</span></div>
-                        <div class="stripe-item" style="background:${t.row}"><span class="k">AAS</span><span class="v">Mastigado, se prescrito</span></div>
-                        <div class="stripe-item" style="background:#FFFFFF"><span class="k">O₂</span><span class="v">Só se SpO₂ &lt; 90%</span></div>
-                        <div class="stripe-item" style="background:${t.row}"><span class="k">Exames</span><span class="v">Troponina seriada</span></div>
-                        <div class="stripe-item" style="background:#FFFFFF"><span class="k">Monitor</span><span class="v">Ritmo, PA e SpO₂</span></div>
-                    </div>
-                    <div class="card-warn">⚠️ Idosos, mulheres e diabéticos podem ter dor atípica</div>
+                    <div class="card-warn">⚠️ Dor atípica em idosos, mulheres e DM</div>
                 `
             },
             {
                 id: 'm04-02', mod: 'URG', theme: 'coral',
                 title: 'PCR NO ADULTO (ACLS)',
-                ref: 'AHA Guidelines.',
+                ref: 'AHA.',
                 body: (t) => `
-                    <div class="center-highlight solid" style="background:${t.main}">100–120 COMP/MIN · 5–6 CM · 30:2</div>
+                    <div class="center-highlight solid" style="background:${t.main}">100–120/MIN · 5–6 CM · 30:2</div>
                     <table class="card-table">
-                        <thead><tr><th style="background:${t.main}">RITMO</th><th style="background:${t.main}">CONDUTA IMEDIATA</th></tr></thead>
+                        <thead><tr><th style="background:${t.main}">RITMO</th><th style="background:${t.main}">CONDUTA</th></tr></thead>
                         <tbody>
-                            <tr style="background:${t.row}"><td>FV / TVSP</td><td>Choque (Desfibrilação)</td></tr>
-                            <tr style="background:#FFFFFF"><td>AESP / Assistolia</td><td>Adrenalina a cada 3–5 min</td></tr>
+                            <tr style="background:${t.row}"><td>FV / TVSP</td><td>Choque (DEA/Cardioversor)</td></tr>
+                            <tr style="background:#FFFFFF"><td>AESP / Assist.</td><td>Adrenalina 1mg a 3–5 min</td></tr>
                         </tbody>
                     </table>
-                    <div class="sec-heading" style="color:${t.dark}">DROGAS NA PCR</div>
-                    <div class="soft-box" style="background:${t.soft}">
-                        • <strong>Adrenalina:</strong> 1 mg IV/IO a cada 3–5 min.<br>
-                        • <strong>Amiodarona:</strong> 300 mg (1ª dose), 150 mg (2ª dose) — ritmos chocáveis.<br>
-                        • <strong>Lidocaína:</strong> alternativa (1 – 1,5 mg/kg).
-                    </div>
+                    <div class="card-warn">⚠️ Amiodarona 300mg / 150mg em ritmos chocáveis</div>
                 `
             },
             {
@@ -1515,51 +1680,42 @@
                 ref: 'ATLS / PHTLS.',
                 body: (t) => `
                     <div class="stripe-list">
-                        <div class="stripe-item" style="background:${t.soft}"><span class="k">X</span><span class="v">Hemorragia exsanguinante</span></div>
-                        <div class="stripe-item" style="background:#FFFFFF"><span class="k">A</span><span class="v">Airway (via aérea + cervical)</span></div>
-                        <div class="stripe-item" style="background:${t.soft}"><span class="k">B</span><span class="v">Breathing (ventilação / O₂)</span></div>
-                        <div class="stripe-item" style="background:#FFFFFF"><span class="k">C</span><span class="v">Circulation (acesso + pulso)</span></div>
-                        <div class="stripe-item" style="background:${t.soft}"><span class="k">D</span><span class="v">Disability (Glasgow + pupilas)</span></div>
-                        <div class="stripe-item" style="background:#FFFFFF"><span class="k">E</span><span class="v">Exposure + hipotermia</span></div>
+                        <div class="stripe-item" style="background:${t.soft}"><span class="k">X</span><span class="v">Hemorragia grave</span></div>
+                        <div class="stripe-item" style="background:#FFFFFF"><span class="k">A</span><span class="v">Via aérea + cervical</span></div>
+                        <div class="stripe-item" style="background:${t.soft}"><span class="k">B</span><span class="v">Ventilação / O₂</span></div>
+                        <div class="stripe-item" style="background:#FFFFFF"><span class="k">C</span><span class="v">Circulação / Acesso</span></div>
+                        <div class="stripe-item" style="background:${t.soft}"><span class="k">D</span><span class="v">Glasgow / Pupilas</span></div>
+                        <div class="stripe-item" style="background:#FFFFFF"><span class="k">E</span><span class="v">Exposição + aquecer</span></div>
                     </div>
                 `
             },
             {
                 id: 'm04-04', mod: 'URG', theme: 'coral',
-                title: 'SEPSE E QSOFA',
-                ref: 'ILAS / Campanha Sobrevivendo à Sepse.',
+                title: 'SEPSE · PACOTE 1ª HORA',
+                ref: 'ILAS / Sepse.',
                 body: (t) => `
-                    <div class="sec-heading" style="color:${t.dark}">TRIAGEM RÁPIDA (QSOFA)</div>
                     <div class="soft-box" style="background:${t.soft}">
-                        • FR ≥ 22 irpm · PAS ≤ 100 mmHg · Glasgow &lt; 15<br>
-                        <strong>≥ 2 pontos = Alto risco de sepse.</strong>
+                        <strong>qSOFA (≥2):</strong> FR≥22 · PAS≤100 · Glasgow&lt;15
                     </div>
-                    <div class="sec-heading" style="color:${t.dark}">PACOTE DA 1ª HORA</div>
                     <ul class="step-list">
-                        <li class="step-row"><span class="step-num" style="background:${t.main}">1</span><span>Dosar lactato</span></li>
-                        <li class="step-row"><span class="step-num" style="background:${t.main}">2</span><span>Coletar hemoculturas antes do antibiótico</span></li>
-                        <li class="step-row"><span class="step-num" style="background:${t.main}">3</span><span>Administrar antibiótico de amplo espectro</span></li>
-                        <li class="step-row"><span class="step-num" style="background:${t.main}">4</span><span>Cristaloide 30 mL/kg (se hipotensão ou lactato ≥ 4)</span></li>
-                        <li class="step-row"><span class="step-num" style="background:${t.main}">5</span><span>Noradrenalina se PAM &lt; 65 mmHg após volume</span></li>
+                        <li class="step-row"><span class="step-num" style="background:${t.main}">1</span><span>Lactato + Hemoculturas antes do ATB</span></li>
+                        <li class="step-row"><span class="step-num" style="background:${t.main}">2</span><span>ATB amplo espectro + Cristaloide 30mL/kg</span></li>
+                        <li class="step-row"><span class="step-num" style="background:${t.main}">3</span><span>Noradrenalina se PAM &lt; 65 mmHg</span></li>
                     </ul>
                 `
             },
             {
                 id: 'm04-05', mod: 'URG', theme: 'coral',
                 title: 'ANAFILAXIA',
-                ref: 'Diretrizes de Anafilaxia.',
+                ref: 'Emergência.',
                 body: (t) => `
                     <div class="hero-panel" style="background:${t.soft}">
                         <div class="hero-pills">
-                            <div class="white-pill">1ª linha: <strong style="color:${t.dark}">Adrenalina IM</strong> (vasto lateral da coxa)</div>
-                            <div class="white-pill">Dose: <strong style="color:${t.dark}">0,01 mg/kg</strong> (máx 0,5 mg adulto)</div>
+                            <div class="white-pill">1ª linha: <strong style="color:${t.dark}">Adrenalina IM</strong> (vasto lateral)</div>
+                            <div class="white-pill">Dose: <strong style="color:${t.dark}">0,01 mg/kg</strong> (máx 0,5 mg)</div>
                         </div>
                     </div>
-                    <div class="soft-box" style="background:${t.soft}">
-                        <strong>Sinais:</strong> Início súbito após exposição, urticária/angioedema, broncoespasmo/estridor ou hipotensão.<br>
-                        Repetir adrenalina IM a cada 5–15 min se necessário.
-                    </div>
-                    <div class="card-warn">⚠️ Suporte: O₂, decúbito com MMII elevados e SF 0,9% em bolus</div>
+                    <div class="card-warn">⚠️ Repetir IM a cada 5–15 min · O₂ e volume</div>
                 `
             },
 
@@ -1567,67 +1723,55 @@
             {
                 id: 'm05-01', mod: 'UTI', theme: 'purple',
                 title: 'GASOMETRIA ARTERIAL',
-                ref: 'Valores para sangue arterial em ar ambiente.',
+                ref: 'Sangue arterial em ar ambiente.',
                 body: (t) => `
                     <div class="hero-panel" style="background:${t.soft}">
                         <div class="hero-art">${svgArt('art-lungs', 52, 52)}</div>
                         <div class="hero-pills">
-                            <div class="white-pill">pH <strong style="color:${t.dark}">7,35 – 7,45</strong></div>
-                            <div class="white-pill">PaCO₂ <strong style="color:${t.dark}">35 – 45 mmHg</strong></div>
-                            <div class="white-pill">HCO₃ <strong style="color:${t.dark}">22 – 26 mEq/L</strong></div>
-                            <div class="white-pill">PaO₂ <strong style="color:${t.dark}">80 – 100</strong> · BE <strong style="color:${t.dark}">-2 a +2</strong></div>
+                            <div class="white-pill">pH <strong style="color:${t.dark}">7,35–7,45</strong> · PaCO₂ <strong style="color:${t.dark}">35–45</strong></div>
+                            <div class="white-pill">HCO₃ <strong style="color:${t.dark}">22–26</strong> · PaO₂ <strong style="color:${t.dark}">80–100</strong></div>
                         </div>
                     </div>
-                    <div class="sec-heading" style="color:${t.dark}">LEITURA EM 3 PASSOS</div>
-                    <ul class="step-list">
-                        <li class="step-row"><span class="step-num" style="background:${t.main}">1</span><span><strong>pH:</strong> acidose (&lt; 7,35) ou alcalose (&gt; 7,45)?</span></li>
-                        <li class="step-row"><span class="step-num" style="background:${t.main}">2</span><span><strong>PaCO₂</strong> explica? → respiratório</span></li>
-                        <li class="step-row"><span class="step-num" style="background:${t.main}">3</span><span><strong>HCO₃</strong> explica? → metabólico</span></li>
-                    </ul>
                     <table class="card-table">
-                        <thead><tr><th style="background:${t.main}">DISTÚRBIO</th><th style="background:${t.main}">PH</th><th style="background:${t.main}">PACO₂</th><th style="background:${t.main}">HCO₃</th></tr></thead>
+                        <thead><tr><th style="background:${t.main}">DISTÚRBIO</th><th style="background:${t.main}">pH</th><th style="background:${t.main}">PaCO₂</th><th style="background:${t.main}">HCO₃</th></tr></thead>
                         <tbody>
-                            <tr style="background:${t.row}"><td>Acidose respiratória</td><td>↓</td><td>↑</td><td>N ou ↑</td></tr>
-                            <tr style="background:#FFFFFF"><td>Alcalose respiratória</td><td>↑</td><td>↓</td><td>N ou ↓</td></tr>
-                            <tr style="background:${t.row}"><td>Acidose metabólica</td><td>↓</td><td>N ou ↓</td><td>↓</td></tr>
-                            <tr style="background:#FFFFFF"><td>Alcalose metabólica</td><td>↑</td><td>N ou ↑</td><td>↑</td></tr>
+                            <tr style="background:${t.row}"><td>Acid. Resp.</td><td>↓</td><td>↑</td><td>N/↑</td></tr>
+                            <tr style="background:#FFFFFF"><td>Alcal. Resp.</td><td>↑</td><td>↓</td><td>N/↓</td></tr>
+                            <tr style="background:${t.row}"><td>Acid. Metab.</td><td>↓</td><td>N/↓</td><td>↓</td></tr>
+                            <tr style="background:#FFFFFF"><td>Alcal. Metab.</td><td>↑</td><td>N/↑</td><td>↑</td></tr>
                         </tbody>
                     </table>
-                    <div class="center-highlight outline">
-                        <div style="font-size:0.68rem;letter-spacing:0.6px;margin-bottom:2px">MACETE</div>
-                        Respiratório: setas opostas · Metabólico: setas iguais
-                    </div>
+                    <div class="center-highlight outline">Resp.: setas opostas · Metab.: iguais</div>
                 `
             },
             {
                 id: 'm05-02', mod: 'UTI', theme: 'purple',
                 title: 'ESCALA RASS (SEDAÇÃO)',
-                ref: 'SCCM / Protocolos de Sedação.',
+                ref: 'SCCM / UTI.',
                 body: (t) => `
                     <table class="card-table">
-                        <thead><tr><th style="background:${t.main}">ESCORE</th><th style="background:${t.main}">DESCRIÇÃO</th></tr></thead>
+                        <thead><tr><th style="background:${t.main}">ESCORE</th><th style="background:${t.main}">NÍVEL</th></tr></thead>
                         <tbody>
-                            <tr style="background:${t.row}"><td>+4 a +1</td><td>Combativo / Muito agitado / Inquieto</td></tr>
+                            <tr style="background:${t.row}"><td>+4 a +1</td><td>Agitado / Combativo</td></tr>
                             <tr style="background:#FFFFFF"><td>0</td><td>Alerta e calmo</td></tr>
-                            <tr style="background:${t.row}"><td>-1 a -3</td><td>Sonolento a Sedação leve/moderada</td></tr>
-                            <tr style="background:#FFFFFF"><td>-4 a -5</td><td>Sedação profunda a Não despertável</td></tr>
+                            <tr style="background:${t.row}"><td>-1 a -3</td><td>Sonolento / Sedação leve-mod.</td></tr>
+                            <tr style="background:#FFFFFF"><td>-4 a -5</td><td>Sedação profunda / Não desperta</td></tr>
                         </tbody>
                     </table>
-                    <div class="card-warn">⚠️ Alvo usual na UTI: RASS -1 a -2 (desperta ao chamado)</div>
+                    <div class="card-warn">⚠️ Alvo usual: RASS -1 a -2</div>
                 `
             },
             {
                 id: 'm05-03', mod: 'UTI', theme: 'purple',
-                title: 'VENTILAÇÃO MECÂNICA BÁSICA',
-                ref: 'Fisioterapia Respiratória / UTI.',
+                title: 'VENTILAÇÃO MECÂNICA',
+                ref: 'UTI.',
                 body: (t) => `
                     <div class="stripe-list">
-                        <div class="stripe-item" style="background:${t.soft}"><span class="k">VC (Volume Corrente)</span><span class="v">6 a 8 mL/kg (peso predito)</span></div>
-                        <div class="stripe-item" style="background:#FFFFFF"><span class="k">PEEP</span><span class="v">Evita colapso alveolar (iniciar ~5 cmH₂O)</span></div>
-                        <div class="stripe-item" style="background:${t.soft}"><span class="k">FiO₂</span><span class="v">Titular para SpO₂ alvo 92–96%</span></div>
-                        <div class="stripe-item" style="background:#FFFFFF"><span class="k">FR</span><span class="v">Ajustada para pH/PaCO₂</span></div>
+                        <div class="stripe-item" style="background:${t.soft}"><span class="k">VC</span><span class="v">6–8 mL/kg (peso predito)</span></div>
+                        <div class="stripe-item" style="background:#FFFFFF"><span class="k">PEEP</span><span class="v">Início ~5 cmH₂O</span></div>
+                        <div class="stripe-item" style="background:${t.soft}"><span class="k">FiO₂</span><span class="v">SpO₂ alvo 92–96%</span></div>
                     </div>
-                    <div class="card-warn">⚠️ Alta pressão: secreção, mordida no tubo, broncoespasmo ou pneumotórax</div>
+                    <div class="card-warn">⚠️ Pico alto: rolha, mordida, broncoespasmo</div>
                 `
             },
 
@@ -1635,75 +1779,52 @@
             {
                 id: 'm06-01', mod: 'LAB', theme: 'orange',
                 title: 'ORDEM DE COLETA DOS TUBOS',
-                ref: 'Ref.: CLSI GP41 · SBPC/ML.',
+                ref: 'CLSI GP41 / SBPC.',
                 body: (t) => `
                     <div class="hero-panel column-hero" style="background:${t.soft}">
                         <div style="width:100%;display:flex;justify-content:center">${svgArt('art-tubes', 175, 46)}</div>
-                        <div style="width:100%;display:grid;grid-template-columns:repeat(6,1fr);text-align:center;font-size:0.75rem;font-weight:900;color:${t.dark}">
-                            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
-                        </div>
                     </div>
                     <table class="card-table">
-                        <thead><tr><th style="background:${t.main}">TAMPA</th><th style="background:${t.main}">ADITIVO</th><th style="background:${t.main}">EXAMES PRINCIPAIS</th></tr></thead>
+                        <thead><tr><th style="background:${t.main}">ORDEM</th><th style="background:${t.main}">TAMPA</th><th style="background:${t.main}">EXAMES</th></tr></thead>
                         <tbody>
-                            <tr style="background:${t.row}"><td><span style="color:#EAB308">●</span> Hemoc.</td><td>Meio de cultura</td><td>Hemocultura</td></tr>
-                            <tr style="background:#FFFFFF"><td><span style="color:#0EA5E9">●</span> Azul</td><td>Citrato</td><td>TP, TTPa, fibrinogênio</td></tr>
-                            <tr style="background:${t.row}"><td><span style="color:#EF4444">●</span> Verm./Am.</td><td>Ativador ± gel</td><td>Bioquímica, sorologia, hormônios</td></tr>
-                            <tr style="background:#FFFFFF"><td><span style="color:#16A34A">●</span> Verde</td><td>Heparina</td><td>Amônia, eletrólitos (plasma)</td></tr>
-                            <tr style="background:${t.row}"><td><span style="color:#9333EA">●</span> Roxo</td><td>EDTA</td><td>Hemograma, HbA1c, tipagem</td></tr>
-                            <tr style="background:#FFFFFF"><td><span style="color:#6B7280">●</span> Cinza</td><td>Fluoreto</td><td>Glicose, lactato</td></tr>
+                            <tr style="background:${t.row}"><td>1</td><td>Amarela/Fr.</td><td>Hemocultura</td></tr>
+                            <tr style="background:#FFFFFF"><td>2</td><td>Azul</td><td>TP, TTPa (9:1)</td></tr>
+                            <tr style="background:${t.row}"><td>3</td><td>Verm./Am.</td><td>Bioquímica/Sorol.</td></tr>
+                            <tr style="background:#FFFFFF"><td>4</td><td>Verde</td><td>Heparina</td></tr>
+                            <tr style="background:${t.row}"><td>5</td><td>Roxo</td><td>Hemograma (EDTA)</td></tr>
+                            <tr style="background:#FFFFFF"><td>6</td><td>Cinza</td><td>Glicose, Lactato</td></tr>
                         </tbody>
                     </table>
-                    <div class="soft-box" style="background:${t.soft}">
-                        • Azul: preencher <strong>até a marca</strong> (proporção 9:1)<br>
-                        • Homogeneizar por inversão suave · identificar à beira do leito
-                    </div>
-                    <div class="two-col">
-                        <div class="two-col-box" style="background:${t.soft}"><span class="box-t" style="color:${t.dark}">GARROTE</span>Máx. 1 min · sem abrir/fechar mão</div>
-                        <div class="two-col-box" style="background:${t.soft}"><span class="box-t" style="color:${t.dark}">HEMÓLISE</span>Agulha fina, aspiração forte ou álcool úmido</div>
-                    </div>
+                    <div class="card-warn">⚠️ Garrote ≤1 min · evite hemólise</div>
                 `
             },
             {
                 id: 'm06-02', mod: 'LAB', theme: 'orange',
-                title: 'COLETA DE GASOMETRIA ARTERIAL',
-                ref: 'Bolha de ar altera o resultado da PaO₂.',
+                title: 'COLETA DE GASOMETRIA',
+                ref: 'Artéria radial.',
                 body: (t) => `
-                    <div class="hero-panel" style="background:${t.soft}">
-                        <div class="hero-pills">
-                            <div class="white-pill">Local mais usado: <strong style="color:${t.dark}">artéria radial</strong></div>
-                            <div class="white-pill">Seringa <strong style="color:${t.dark}">heparinizada</strong> · Ângulo <strong style="color:${t.dark}">45°</strong></div>
-                        </div>
-                    </div>
-                    <div class="sec-heading" style="color:${t.dark}">TESTE DE ALLEN (ANTES DA RADIAL)</div>
-                    <ul class="step-list">
-                        <li class="step-row"><span class="step-num" style="background:${t.main}">1</span><span>Comprima as artérias radial e ulnar</span></li>
-                        <li class="step-row"><span class="step-num" style="background:${t.main}">2</span><span>Paciente abre e fecha a mão até ficar pálida</span></li>
-                        <li class="step-row"><span class="step-num" style="background:${t.main}">3</span><span>Solte só a ulnar: a cor deve voltar em até 10 s</span></li>
-                    </ul>
                     <div class="soft-box" style="background:${t.soft}">
-                        • Retire bolhas de ar e vede a seringa<br>
-                        • Comprima o local por 5 min (mais se anticoagulado)<br>
-                        • Envie ao laboratório imediatamente · anote FiO₂ e temp.
+                        • <strong>Teste de Allen:</strong> soltar ulnar → cor volta em ≤10s<br>
+                        • Seringa heparinizada a <strong>45°</strong> · sem bolhas<br>
+                        • Compressão por <strong>5 min</strong> · envio imediato
                     </div>
-                    <div class="card-warn">⚠️ Teste de Allen alterado: não puncione aquela radial</div>
+                    <div class="card-warn">⚠️ Allen alterado: não puncione a radial</div>
                 `
             },
             {
                 id: 'm06-03', mod: 'LAB', theme: 'orange',
-                title: 'VALORES DE REFERÊNCIA RÁPIDOS',
-                ref: 'Análises Clínicas · consulte sempre o laudo local.',
+                title: 'VALORES DE REFERÊNCIA',
+                ref: 'Confira o laudo local.',
                 body: (t) => `
                     <table class="card-table">
                         <thead><tr><th style="background:${t.main}">EXAME</th><th style="background:${t.main}">REFERÊNCIA</th></tr></thead>
                         <tbody>
-                            <tr style="background:#FFFFFF"><td>Hemoglobina (H)</td><td>13 – 17 g/dL</td></tr>
-                            <tr style="background:${t.row}"><td>Hemoglobina (M)</td><td>12 – 15 g/dL</td></tr>
-                            <tr style="background:#FFFFFF"><td>Leucócitos</td><td>4.000 – 11.000 /mm³</td></tr>
-                            <tr style="background:${t.row}"><td>Plaquetas</td><td>150.000 – 450.000 /mm³</td></tr>
-                            <tr style="background:#FFFFFF"><td>Potássio (K+)</td><td>3,5 – 5,0 mEq/L</td></tr>
-                            <tr style="background:${t.row}"><td>Creatinina</td><td>0,6 – 1,2 mg/dL</td></tr>
-                            <tr style="background:#FFFFFF"><td>Lactato</td><td>&lt; 2,0 mmol/L</td></tr>
+                            <tr style="background:#FFFFFF"><td>Hb (H / M)</td><td>13–17 / 12–15 g/dL</td></tr>
+                            <tr style="background:${t.row}"><td>Leucócitos</td><td>4.000–11.000/mm³</td></tr>
+                            <tr style="background:#FFFFFF"><td>Plaquetas</td><td>150–450 mil/mm³</td></tr>
+                            <tr style="background:${t.row}"><td>Potássio (K+)</td><td>3,5–5,0 mEq/L</td></tr>
+                            <tr style="background:#FFFFFF"><td>Creatinina</td><td>0,6–1,2 mg/dL</td></tr>
+                            <tr style="background:${t.row}"><td>Lactato</td><td>&lt; 2,0 mmol/L</td></tr>
                         </tbody>
                     </table>
                 `
@@ -1712,44 +1833,44 @@
             // ================= PROCEDIMENTOS =================
             {
                 id: 'm07-01', mod: 'PROC', theme: 'slate',
-                title: 'PRECAUÇÕES E ISOLAMENTO',
+                title: 'PRECAUÇÕES E EPI',
                 ref: 'ANVISA / CDC.',
                 body: (t) => `
                     <table class="card-table">
-                        <thead><tr><th style="background:${t.main}">TIPO</th><th style="background:${t.main}">EXEMPLOS</th><th style="background:${t.main}">EPI</th></tr></thead>
+                        <thead><tr><th style="background:${t.main}">TIPO</th><th style="background:${t.main}">EPI</th></tr></thead>
                         <tbody>
-                            <tr style="background:#FFFFFF"><td>Padrão</td><td>Sangue/fluidos</td><td>Luvas, avental/óculos se risco</td></tr>
-                            <tr style="background:${t.row}"><td>Contato</td><td>MRSA, VRE, C. diff</td><td>Luvas + Avental (quarto privativo)</td></tr>
-                            <tr style="background:#FFFFFF"><td>Gotículas</td><td>Influenza, Coqueluche</td><td>Máscara cirúrgica</td></tr>
-                            <tr style="background:#FFFFFF"><td>Aerossóis</td><td>Tuberculose, Sarampo</td><td>Máscara N95 / PFF2</td></tr>
+                            <tr style="background:#FFFFFF"><td>Padrão</td><td>Luvas (+ avental/óculos se risco)</td></tr>
+                            <tr style="background:${t.row}"><td>Contato</td><td>Luvas + Avental (quarto priv.)</td></tr>
+                            <tr style="background:#FFFFFF"><td>Gotículas</td><td>Máscara cirúrgica</td></tr>
+                            <tr style="background:${t.row}"><td>Aerossóis</td><td>Máscara N95 / PFF2</td></tr>
                         </tbody>
                     </table>
                 `
             },
             {
                 id: 'm07-02', mod: 'PROC', theme: 'slate',
-                title: 'LOCAIS DE APLICAÇÃO IM',
-                ref: 'Imunização / Semiologia.',
+                title: 'LOCAIS IM',
+                ref: 'Semiologia.',
                 body: (t) => `
                     <div class="stripe-list">
-                        <div class="stripe-item" style="background:${t.soft}"><span class="k">Ventroglúteo</span><span class="v">Adultos até 4 mL (seguro, longe de nervos)</span></div>
+                        <div class="stripe-item" style="background:${t.soft}"><span class="k">Ventroglúteo</span><span class="v">Adulto até 4 mL</span></div>
                         <div class="stripe-item" style="background:#FFFFFF"><span class="k">Vasto lateral</span><span class="v">Lactentes e crianças</span></div>
-                        <div class="stripe-item" style="background:${t.soft}"><span class="k">Deltoide</span><span class="v">Até 2 mL (vacinas)</span></div>
-                        <div class="stripe-item" style="background:#FFFFFF"><span class="k">Dorsoglúteo</span><span class="v">Evitar em &lt; 3 anos (risco ciático)</span></div>
+                        <div class="stripe-item" style="background:${t.soft}"><span class="k">Deltoide</span><span class="v">Até 2 mL</span></div>
                     </div>
+                    <div class="card-warn">⚠️ Evitar dorsoglúteo em &lt; 3 anos</div>
                 `
             },
             {
                 id: 'm07-03', mod: 'PROC', theme: 'slate',
-                title: 'CURATIVOS E COBERTURAS',
-                ref: 'Protocolo de Feridas / MS.',
+                title: 'CURATIVOS / COBERTURAS',
+                ref: 'MS.',
                 body: (t) => `
                     <table class="card-table">
-                        <thead><tr><th style="background:${t.main}">CARACTERÍSTICA</th><th style="background:${t.main}">COBERTURA</th></tr></thead>
+                        <thead><tr><th style="background:${t.main}">FERIDA</th><th style="background:${t.main}">COBERTURA</th></tr></thead>
                         <tbody>
-                            <tr style="background:#FFFFFF"><td>Limpa, pouco exsudato</td><td>Filme transparente, Hidrocoloide</td></tr>
-                            <tr style="background:${t.row}"><td>Muito exsudato</td><td>Alginato de Cálcio, Espuma</td></tr>
-                            <tr style="background:#FFFFFF"><td>Tecido necrótico</td><td>Hidrogel (desbridamento autolítico)</td></tr>
+                            <tr style="background:#FFFFFF"><td>Pouco exsudato</td><td>Filme / Hidrocoloide</td></tr>
+                            <tr style="background:${t.row}"><td>Muito exsudato</td><td>Alginato / Espuma</td></tr>
+                            <tr style="background:#FFFFFF"><td>Necrose</td><td>Hidrogel</td></tr>
                             <tr style="background:${t.row}"><td>Odor fétido</td><td>Carvão ativado</td></tr>
                         </tbody>
                     </table>
@@ -1759,37 +1880,36 @@
             // ================= MULHER E PEDIATRIA =================
             {
                 id: 'm08-01', mod: 'MULPED', theme: 'coral',
-                title: 'PRÉ-ECLÂMPSIA E ECLÂMPSIA',
+                title: 'PRÉ-ECLÂMPSIA / ECLÂMPSIA',
                 ref: 'FEBRASGO / MS.',
                 body: (t) => `
                     <div class="hero-panel" style="background:${t.soft}">
                         <div class="hero-pills">
-                            <div class="white-pill">PA <strong style="color:${t.dark}">≥ 140/90 mmHg</strong> após 20 semanas + proteinúria/disfunção</div>
-                            <div class="white-pill">MgSO₄: <strong style="color:${t.dark}">Sulfato de Magnésio</strong> (convulsões)</div>
+                            <div class="white-pill">PA <strong style="color:${t.dark}">≥ 140/90</strong> (&gt;20 sem) · <strong style="color:${t.dark}">MgSO₄</strong></div>
                         </div>
                     </div>
                     <div class="soft-box" style="background:${t.soft}">
-                        <strong>Sinais de toxicidade do MgSO₄:</strong> Reflexos patelares abolidos, FR &lt; 12 irpm ou oligúria.
+                        Toxicidade MgSO₄: reflexo patelar abolido, FR &lt; 12, oligúria.
                     </div>
-                    <div class="card-warn">⚠️ Antídoto do Sulfato de Magnésio: Gluconato de Cálcio 10%</div>
+                    <div class="card-warn">⚠️ Antídoto MgSO₄: Gluconato de Cálcio 10%</div>
                 `
             },
             {
                 id: 'm08-02', mod: 'MULPED', theme: 'indigo',
                 title: 'ESCALA DE APGAR',
-                ref: 'SBP / Neonatologia.',
+                ref: 'SBP.',
                 body: (t) => `
                     <table class="card-table">
                         <thead><tr><th style="background:${t.main}">SINAL</th><th style="background:${t.main}">0</th><th style="background:${t.main}">1</th><th style="background:${t.main}">2</th></tr></thead>
                         <tbody>
-                            <tr style="background:#FFFFFF"><td>Cor</td><td>Pálido/Ciano</td><td>Acrocianose</td><td>Róseo</td></tr>
-                            <tr style="background:${t.row}"><td>FC</td><td>Ausente</td><td>&lt; 100</td><td>&gt; 100</td></tr>
-                            <tr style="background:#FFFFFF"><td>Irritabilidade</td><td>Ausente</td><td>Careta</td><td>Choro/Tosse</td></tr>
-                            <tr style="background:${t.row}"><td>Tônus</td><td>Flácido</td><td>Alguma flexão</td><td>Mov. ativos</td></tr>
-                            <tr style="background:#FFFFFF"><td>Respiração</td><td>Ausente</td><td>Lenta/irreg.</td><td>Choro forte</td></tr>
+                            <tr style="background:#FFFFFF"><td>Cor</td><td>Pálido/Ciano</td><td>Acrocian.</td><td>Róseo</td></tr>
+                            <tr style="background:${t.row}"><td>FC</td><td>0</td><td>&lt;100</td><td>&gt;100</td></tr>
+                            <tr style="background:#FFFFFF"><td>Irritab.</td><td>0</td><td>Careta</td><td>Choro</td></tr>
+                            <tr style="background:${t.row}"><td>Tônus</td><td>Flácido</td><td>Algum</td><td>Ativo</td></tr>
+                            <tr style="background:#FFFFFF"><td>Resp.</td><td>0</td><td>Lenta</td><td>Forte</td></tr>
                         </tbody>
                     </table>
-                    <div class="card-warn">⚠️ Avaliado no 1º e 5º minuto · 8–10: boa vitalidade</div>
+                    <div class="card-warn">⚠️ 1º e 5º min · 8–10: boa vitalidade</div>
                 `
             },
 
@@ -1797,11 +1917,8 @@
             {
                 id: 'b01', mod: 'BONUS', theme: 'coral',
                 title: 'BÔNUS · RÉGUA DE ECG',
-                ref: 'Cardiologia Básica · imprimir em escala real (100%).',
+                ref: 'Imprimir em escala 100%.',
                 body: (t) => `
-                    <div style="background: repeating-linear-gradient(to right, #fecdd3, #fecdd3 1px, transparent 1px, transparent 5px), repeating-linear-gradient(to bottom, #fecdd3, #fecdd3 1px, transparent 1px, transparent 5px); height: 76px; margin-bottom: 12px; border-left: 3px solid #D96B78; border-radius: 10px; display:flex; align-items:center; justify-content:center;">
-                        <span style="background:rgba(255,255,255,0.9);padding:4px 10px;border-radius:8px;font-weight:900;color:#9F1239;font-size:0.78rem;">1 SEGUNDO = 5 QUADRADÕES</span>
-                    </div>
                     <table class="card-table">
                         <thead><tr><th style="background:${t.main}">QUADRADÕES (R-R)</th><th style="background:${t.main}">FC (BPM)</th></tr></thead>
                         <tbody>
@@ -1816,16 +1933,16 @@
             },
             {
                 id: 'b02', mod: 'BONUS', theme: 'slate',
-                title: 'BÔNUS · PASSAGEM DE PLANTÃO (SBAR)',
+                title: 'BÔNUS · SBAR PLANTÃO',
                 ref: 'Segurança do Paciente.',
                 body: (t) => `
                     <div class="stripe-list">
-                        <div class="stripe-item" style="background:${t.soft}"><span class="k">S (Situation)</span><span class="v">O que está acontecendo agora</span></div>
-                        <div class="stripe-item" style="background:#FFFFFF"><span class="k">B (Background)</span><span class="v">Histórico, diagnóstico e alergias</span></div>
-                        <div class="stripe-item" style="background:${t.soft}"><span class="k">A (Assessment)</span><span class="v">SSVV, exames e avaliação clínica</span></div>
-                        <div class="stripe-item" style="background:#FFFFFF"><span class="k">R (Recommendation)</span><span class="v">Condutas e pendências do plantão</span></div>
+                        <div class="stripe-item" style="background:${t.soft}"><span class="k">S</span><span class="v">Situação atual</span></div>
+                        <div class="stripe-item" style="background:#FFFFFF"><span class="k">B</span><span class="v">Histórico / Alergias</span></div>
+                        <div class="stripe-item" style="background:${t.soft}"><span class="k">A</span><span class="v">SSVV / Avaliação</span></div>
+                        <div class="stripe-item" style="background:#FFFFFF"><span class="k">R</span><span class="v">Condutas / Pendências</span></div>
                     </div>
-                    <div class="card-warn">⚠️ Inclua acessos, drenos, bombas de infusão e alertas</div>
+                    <div class="card-warn">⚠️ Cite acessos, drenos e bombas</div>
                 `
             }
         ];
@@ -1835,6 +1952,72 @@
         let searchTerm = '';
         let currentIndex = 0;
         let visibleList = [];
+
+        function buildCardHTML(card, showFavBtn = true) {
+            const t = THEMES[card.theme];
+            const isSaved = favs.includes(card.id);
+            return `
+                <article class="plantao-card">
+                    <div class="card-banner" style="background:${t.main}">
+                        <h1>${card.title}</h1>
+                        ${showFavBtn ? `
+                            <button class="fav-toggle ${isSaved ? 'saved' : ''}" onclick="toggleFav('${card.id}', event)" title="Favoritar">
+                                ${isSaved ? '★' : '☆'}
+                            </button>
+                        ` : ''}
+                    </div>
+
+                    ${card.body(t)}
+
+                    <div class="card-foot">
+                        <span class="card-ref">${card.ref}</span>
+                        <span class="brand-mark" style="color:${t.dark}">
+                            <span class="brand-plus" style="background:${t.main}">+</span>
+                            PLANTÃO
+                        </span>
+                    </div>
+                </article>
+            `;
+        }
+
+        function printSingleCard() {
+            document.body.classList.remove('print-a4-mode');
+            window.print();
+        }
+
+        function printAllA4() {
+            const a4Root = document.getElementById('a4PrintRoot');
+            a4Root.innerHTML = '';
+
+            for (let i = 0; i < CARDS.length; i += 4) {
+                const chunk = CARDS.slice(i, i + 4);
+                const sheet = document.createElement('div');
+                sheet.className = 'a4-sheet';
+
+                const mark = document.createElement('span');
+                mark.className = 'cut-mark-center';
+                mark.textContent = '✂';
+                sheet.appendChild(mark);
+
+                for (let slotIdx = 0; slotIdx < 4; slotIdx++) {
+                    const slot = document.createElement('div');
+                    slot.className = 'cut-slot';
+                    if (chunk[slotIdx]) {
+                        slot.innerHTML = buildCardHTML(chunk[slotIdx], false);
+                    }
+                    sheet.appendChild(slot);
+                }
+
+                a4Root.appendChild(sheet);
+            }
+
+            document.body.classList.add('print-a4-mode');
+            window.print();
+        }
+
+        window.addEventListener('afterprint', () => {
+            document.body.classList.remove('print-a4-mode');
+        });
 
         function openDrawer(show) {
             document.getElementById('drawer').classList.toggle('open', show);
@@ -1903,7 +2086,7 @@
             const root = document.getElementById('cardsRoot');
             const drawerList = document.getElementById('drawerList');
             const activePill = document.querySelector(`.pill[data-mod="${activeMod}"]`);
-            document.getElementById('metaMod').textContent = activePill ? activePill.textContent : activeMod;
+            document.getElementById('metaMod').textContent = `${activePill ? activePill.textContent : activeMod} · 8,3×13,2cm`;
 
             visibleList = CARDS.filter(card => {
                 const modOk = activeMod === 'all'
@@ -1941,7 +2124,6 @@
 
             visibleList.forEach((card, idx) => {
                 const t = THEMES[card.theme];
-                const isSaved = favs.includes(card.id);
 
                 const li = document.createElement('li');
                 li.className = `drawer-item ${idx === currentIndex ? 'active' : ''}`;
@@ -1954,26 +2136,7 @@
 
                 const slide = document.createElement('div');
                 slide.className = `card-slide ${idx === currentIndex ? 'active' : ''}`;
-                slide.innerHTML = `
-                    <article class="plantao-card">
-                        <div class="card-banner" style="background:${t.main}">
-                            <h1>${card.title}</h1>
-                            <button class="fav-toggle ${isSaved ? 'saved' : ''}" onclick="toggleFav('${card.id}', event)" title="Favoritar">
-                                ${isSaved ? '★' : '☆'}
-                            </button>
-                        </div>
-
-                        ${card.body(t)}
-
-                        <div class="card-foot">
-                            <span class="card-ref">${card.ref}</span>
-                            <span class="brand-mark" style="color:${t.dark}">
-                                <span class="brand-plus" style="background:${t.main}">+</span>
-                                CARTÕES DE PLANTÃO
-                            </span>
-                        </div>
-                    </article>
-                `;
+                slide.innerHTML = `<div class="cut-slot-single">${buildCardHTML(card, true)}</div>`;
                 root.appendChild(slide);
             });
 
